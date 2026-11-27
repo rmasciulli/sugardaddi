@@ -15,12 +15,15 @@
                  nutrients"
       Value      box values ("300 g", "1 (300 g)"); weight and colour stay per
                  view (bold only for the amount that gets logged)
-      Sub        table rows one level down ("Sugars", "Saturated fat"), table
-                 category titles ("Macronutrients"), badge sentence
-      Secondary  table rows two levels down and more (ALA, lauric acid), the
-                 unit note of the box
+      Sub        table category titles ("Macronutrients"), badge sentence
+      Secondary  every table sub-level ("Sugars", ALA, lauric acid: told apart
+                 by indent and grey shade), the unit note of the box
       Note       italic lines: badge attribution, the "prepared" caption above
                  the table columns, the "prepared" line under the box
+
+    SIZES (Romain, 2026-11-27): 13 for titles, labels, values, main rows,
+    categories and the badge; 12 for every sub-level and the notes. Titles are
+    told apart by bold, levels by indent, grey shade and the row lines.
 
     The styles keep the theme's fonts (TextAppearance.SugarDaddi.*, Inter) and
     only set the size and, where it is part of the role, the weight or slant.
@@ -28,9 +31,9 @@
 <resources>
 
     <!-- ===== SIZES: the only place to change them ===== -->
-    <dimen name="nutrition_text_title">14sp</dimen>
-    <dimen name="nutrition_text_primary">14sp</dimen>
-    <dimen name="nutrition_text_value">14sp</dimen>
+    <dimen name="nutrition_text_title">13sp</dimen>
+    <dimen name="nutrition_text_primary">13sp</dimen>
+    <dimen name="nutrition_text_value">13sp</dimen>
     <dimen name="nutrition_text_sub">13sp</dimen>
     <dimen name="nutrition_text_secondary">12sp</dimen>
     <dimen name="nutrition_text_note">12sp</dimen>

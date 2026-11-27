@@ -20,7 +20,7 @@
     Touches on the values fall through to the name scroller (the value block is
     not clickable), so the whole row can be dragged.
 
-    TEXT (res/values/nutrition_text.xml): Primary role (14sp) for the name and the values. Name in
+    TEXT (sizes in res/values/nutrition_text.xml): Primary role for the name and the values. Name in
     colorOnSurface, per-100 value in colorOnSurfaceVariant.
     Custom amount column in ?attr/colorPrimary at every level: it is the amount
     being logged, told apart from the per-100 column at a glance.

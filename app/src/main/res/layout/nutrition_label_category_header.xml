@@ -4,9 +4,9 @@
     (e.g. "Macronutrients", "Vitamins", "Minerals").
 
     TYPOGRAPHY:
-      Sub role (res/values/nutrition_text.xml, 13sp) + italic.
+      Sub role (size in res/values/nutrition_text.xml) + italic.
       Category headers label a group - they should be the same size or smaller
-      than top-level nutrient names (Primary role, 14sp), never larger.
+      than top-level nutrient names (Primary role), never larger.
 
     DARK MODE:
       No background (the table box shows through). Text ?attr/colorPrimary (brand blue, works on

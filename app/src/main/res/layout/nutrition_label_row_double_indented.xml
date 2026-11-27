@@ -20,9 +20,10 @@
     Touches on the values fall through to the name scroller (the value block is
     not clickable), so the whole row can be dragged.
 
-    TEXT (res/values/nutrition_text.xml): Secondary role (12sp), "- " prefix (NutritionLabelManager). Name
-    and per-100 value in colorOnSurfaceVariant at 70% (third grey
-    shade). 32dp indent, 16dp more per level past 2 (in code).
+    TEXT (sizes in res/values/nutrition_text.xml): Secondary role, like every sub-level. Name and per-100 value in
+    colorOnSurfaceVariant at 70% (third grey shade). 32dp indent,
+    16dp more per level past 2 (in code). No prefix: indent and shade
+    tell the levels apart.
     Custom amount column in ?attr/colorPrimary at every level: it is the amount
     being logged, told apart from the per-100 column at a glance.
 

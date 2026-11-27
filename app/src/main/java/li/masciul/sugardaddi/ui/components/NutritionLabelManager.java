@@ -747,9 +747,9 @@ public class NutritionLabelManager<T extends Searchable & Nutritional> {
                 + (isMeal
                 ? getMealConfidenceExplanation((Meal) item, confidence)
                 : confidence.getConfidenceExplanation(context)));
-        // Sub role (nutrition_text.xml, 13sp): under the table rows (14sp),
-        // above the italic attribution line (12sp). Colour after the
-        // appearance, which would otherwise reset it.
+        // Sub role (nutrition_text.xml): one step above the italic
+        // attribution line (Note). Colour after the appearance, which would
+        // otherwise reset it.
         confidenceView.setTextAppearance(R.style.TextAppearance_SugarDaddi_Nutrition_Sub);
         confidenceView.setTextColor(textColor);
         badge.addView(confidenceView);
@@ -822,19 +822,17 @@ public class NutritionLabelManager<T extends Searchable & Nutritional> {
      * @param depth where the row sits in the DRAWN tree (0 = top level). It is
      *              not the nutrient's own indent level: a hidden unknown parent
      *              lifts its children one level up (see addNutrientTree()).
-     *              Depth 2 and more use the deepest layout and the "- " prefix;
-     *              each level past 2 adds 16dp more (ALA under omega-3 used to
+     *              Depth 2 and more use the deepest layout (no prefix: the
+     *              indent and the grey shade tell the levels apart; the "- "
+     *              prefix was dropped on 2026-11-27); each level past 2 adds
+     *              16dp more (ALA under omega-3 used to
      *              fall back to the top-level layout).
      */
     private View addNutrientRow(LinearLayout parent, NutrientInfo info, Double value,
                                 double customAmount, int depth) {
         View row;
 
-        // Set nutrient name with dash for level 2+
         String nutrientName = getTranslatedNutrientName(info);
-        if (depth >= 2) {
-            nutrientName = "- " + nutrientName;
-        }
 
         // One unit for both columns, chosen from the per-100 value:
         // 7450 mg reads "7.45 g", 1 760 000 µg reads "1.76 g", and the custom

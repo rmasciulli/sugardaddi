@@ -20,8 +20,8 @@
     Touches on the values fall through to the name scroller (the value block is
     not clickable), so the whole row can be dragged.
 
-    TEXT (res/values/nutrition_text.xml): Sub role (13sp). Name and per-100 value in
-    colorOnSurfaceVariant (second grey shade). 16dp indent.
+    TEXT (sizes in res/values/nutrition_text.xml): Secondary role, like every sub-level. Name and per-100 value
+    in colorOnSurfaceVariant (second grey shade). 16dp indent.
     Custom amount column in ?attr/colorPrimary at every level: it is the amount
     being logged, told apart from the per-100 column at a glance.
 
@@ -58,7 +58,7 @@
                 android:paddingBottom="4dp"
                 android:paddingStart="16dp"
                 android:maxLines="1"
-                android:textAppearance="@style/TextAppearance.SugarDaddi.Nutrition.Sub"
+                android:textAppearance="@style/TextAppearance.SugarDaddi.Nutrition.Secondary"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 android:text="Nutrient" />
 
@@ -93,7 +93,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="end"
                     android:maxLines="1"
-                    android:textAppearance="@style/TextAppearance.SugarDaddi.Nutrition.Sub"
+                    android:textAppearance="@style/TextAppearance.SugarDaddi.Nutrition.Secondary"
                     android:textColor="?attr/colorOnSurfaceVariant"
                     android:text="0 g" />
 
@@ -104,7 +104,7 @@
                     android:layout_marginStart="@dimen/nutrition_column_gap"
                     android:gravity="end"
                     android:maxLines="1"
-                    android:textAppearance="@style/TextAppearance.SugarDaddi.Nutrition.Sub"
+                    android:textAppearance="@style/TextAppearance.SugarDaddi.Nutrition.Secondary"
                     android:textColor="?attr/colorPrimary"
                     android:text="0 g" />
 

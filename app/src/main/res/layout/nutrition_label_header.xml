@@ -3,7 +3,7 @@
     nutrition_label_header.xml - Column titles for DETAILED mode (3 columns).
 
     TYPOGRAPHY:
-      Title role (res/values/nutrition_text.xml, 14sp bold), one line each.
+      Title role (bold; size in res/values/nutrition_text.xml), one line each.
       The custom amount title ("per 20g") is in ?attr/colorPrimary, like the
       values of its column; the per-100 title stays in colorOnSurface.
 
