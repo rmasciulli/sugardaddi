@@ -107,7 +107,7 @@
     <string name="nutrition_incomplete">Incomplete nutrition data</string>
 
     <!-- Nutrition Label Headers -->
-    <string name="nutrition_label_nutrient_column">Nutrient</string>
+    <string name="nutrition_label_nutrient_column">Nutrients</string>
     <string name="serving_size_with_amount">Serving size: %s</string>
     <string name="serving_size_per_100g">per 100g</string>
     <string name="serving_size_per_100ml">per 100ml</string>

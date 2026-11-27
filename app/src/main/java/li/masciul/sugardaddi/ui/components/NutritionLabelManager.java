@@ -747,9 +747,10 @@ public class NutritionLabelManager<T extends Searchable & Nutritional> {
                 + (isMeal
                 ? getMealConfidenceExplanation((Meal) item, confidence)
                 : confidence.getConfidenceExplanation(context)));
-        // Secondary role (nutrition_text.xml); colour after the appearance,
-        // which would otherwise reset it.
-        confidenceView.setTextAppearance(R.style.TextAppearance_SugarDaddi_Nutrition_Secondary);
+        // Sub role (nutrition_text.xml, 13sp): under the table rows (14sp),
+        // above the italic attribution line (12sp). Colour after the
+        // appearance, which would otherwise reset it.
+        confidenceView.setTextAppearance(R.style.TextAppearance_SugarDaddi_Nutrition_Sub);
         confidenceView.setTextColor(textColor);
         badge.addView(confidenceView);
 

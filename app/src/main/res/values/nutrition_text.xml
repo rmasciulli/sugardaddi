@@ -16,9 +16,9 @@
       Value      box values ("300 g", "1 (300 g)"); weight and colour stay per
                  view (bold only for the amount that gets logged)
       Sub        table rows one level down ("Sugars", "Saturated fat"), table
-                 category titles ("Macronutrients")
-      Secondary  table rows two levels down and more (ALA, lauric acid), badge
-                 sentence, the unit note of the box
+                 category titles ("Macronutrients"), badge sentence
+      Secondary  table rows two levels down and more (ALA, lauric acid), the
+                 unit note of the box
       Note       italic lines: badge attribution, the "prepared" caption above
                  the table columns, the "prepared" line under the box
 
