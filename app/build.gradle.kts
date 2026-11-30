@@ -113,7 +113,6 @@ dependencies {
 
     // ML Kit
     implementation(libs.play.services.code.scanner)
-    implementation(libs.mlkit.language.id)
 
     // Network & JSON
     implementation(libs.retrofit)

@@ -15,7 +15,6 @@ import li.masciul.sugardaddi.utils.cache.CacheEvictionManager;
 import li.masciul.sugardaddi.utils.image.ImagePurgeManager;
 import li.masciul.sugardaddi.utils.image.ImageStorageManager;
 import li.masciul.sugardaddi.utils.image.ImageDownloader;
-import li.masciul.sugardaddi.utils.language.LanguageDetector;
 
 import java.util.List;
 
@@ -95,12 +94,6 @@ public class SugarDaddiApplication extends Application {
         initializePerformanceMonitoring();
 
         if (ApiConfig.DEBUG_LOGGING) Log.d(TAG, "SugarDaddi init complete");
-    }
-
-    @Override
-    public void onTerminate() {
-        super.onTerminate();
-        cleanupResources();
     }
 
     @Override
@@ -261,19 +254,6 @@ public class SugarDaddiApplication extends Application {
             }
         } catch (Exception e) {
             Log.e(TAG, "Performance monitoring init failed", e);
-        }
-    }
-
-    // =========================================================================
-    // CLEANUP
-    // =========================================================================
-
-    private void cleanupResources() {
-        try {
-            LanguageDetector.cleanup();
-            if (ApiConfig.DEBUG_LOGGING) Log.d(TAG, "Resources cleaned up");
-        } catch (Exception e) {
-            Log.e(TAG, "Cleanup error", e);
         }
     }
 
