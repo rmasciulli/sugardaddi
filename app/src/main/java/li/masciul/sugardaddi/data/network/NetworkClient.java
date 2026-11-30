@@ -7,6 +7,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import java.io.IOException;
+import java.net.UnknownHostException;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
@@ -196,7 +197,14 @@ public class NetworkClient {
                 } catch (IOException e) {
                     lastException = e;
 
-                    boolean shouldRetry = config.shouldRetryForError(-1, e.getMessage());
+                    // A host name that did not resolve will not resolve a second
+                    // later: the system resolver keeps the answer for a while, and
+                    // the cause (no network, a DNS server down, a blocked name)
+                    // does not clear between attempts. Retrying only delayed the
+                    // error, 3 times 1 s per source and per search (found
+                    // 2026-11-24 with a VPN whose DNS server no longer answered).
+                    boolean shouldRetry = !(e instanceof UnknownHostException)
+                            && config.shouldRetryForError(-1, e.getMessage());
 
                     if (!shouldRetry || attemptNumber >= maxAttempts - 1) {
                         if (config.isDebugLoggingEnabled()) {
