@@ -224,14 +224,16 @@ public final class USDAMapper {
      */
     @Nullable
     private static Nutrition mapSearchNutrition(@NonNull FDCSearchFood food) {
-        // Same energy precedence as nutritionFromValues(): 1008, else the
-        // Atwater kcal values (recent Foundation foods have no 1008).
-        Double kcal  = firstPresent(food.getEnergyKcal(),
-                searchValue(food, NUTRIENT_KCAL_ATWATER_GENERAL),
-                searchValue(food, NUTRIENT_KCAL_ATWATER_SPECIFIC));
         Double prot  = food.getProtein();
         Double fat   = food.getFat();
         Double carbs = food.getCarbohydrates();
+        // Same energy precedence as nutritionFromValues(): 1008, else the
+        // Atwater kcal values (recent Foundation foods have no 1008), else
+        // computed from the three macros when all are measured (USDAEnergy).
+        Double kcal  = firstPresent(food.getEnergyKcal(),
+                searchValue(food, NUTRIENT_KCAL_ATWATER_GENERAL),
+                searchValue(food, NUTRIENT_KCAL_ATWATER_SPECIFIC),
+                USDAEnergy.kcalFromMacros(prot, carbs, fat, null));
 
         if (kcal == null && prot == null && fat == null && carbs == null) {
             return null;
@@ -269,7 +271,7 @@ public final class USDAMapper {
     private static final int NUTRIENT_KCAL = 1008;
     private static final int NUTRIENT_KCAL_ATWATER_GENERAL = 2047;
     private static final int NUTRIENT_KCAL_ATWATER_SPECIFIC = 2048;
-    private static final double KJ_PER_KCAL = 4.184;
+    private static final double KJ_PER_KCAL = USDAEnergy.KJ_PER_KCAL;
     private static final int NUTRIENT_CARBS_BY_SUMMATION = 1050;
     private static final int NUTRIENT_SUGARS_FOUNDATION = 1063;
     private static final int NUTRIENT_FAT_NLEA = 1085;
@@ -284,6 +286,9 @@ public final class USDAMapper {
      * ENERGY:
      * - kcal: 1008, else 2047 (Atwater general factors), else 2048 (Atwater
      *   specific factors). Recent Foundation foods have no 1008 any more.
+     *   None of them: from a measured kJ (1062), else computed from protein,
+     *   carbohydrate and fat when all three are measured, with the same
+     *   Atwater general factors as 2047 (USDAEnergy; Romain, 2026-11-30).
      * - kJ: 1062 when the food has it (SR Legacy, older Foundation foods),
      *   else computed from kcal (x 4.184), as for Open Food Facts and
      *   FatSecret. USDA stopped reporting kJ in October 2020.
@@ -299,8 +304,9 @@ public final class USDAMapper {
      * - sugars: 2000, else 1063 ("Sugars, Total", Foundation's id).
      * - fat: 1004, else 1085 ("Total fat (NLEA)"): Foundation oils (olive oil
      *   748608, peanut oil 1750348) have only 1085, so they showed nothing.
-     * Missing ids are never invented: a Foundation oil without energy, protein
-     * or carbohydrates shows only what USDA measured.
+     * Missing ids are never invented: a Foundation oil without protein or
+     * carbohydrates shows only what USDA measured, energy included (it is
+     * computed only from three measured macros).
      *
      * ZEROS: a 0 is kept. USDA's 0 is measured (or "assumed zero" by USDA,
      * e.g. fiber in milk) and Nutrition distinguishes 0 (none present) from
@@ -329,7 +335,10 @@ public final class USDAMapper {
 
         n.setEnergyKcal(firstPresent(values.get(NUTRIENT_KCAL),
                 values.get(NUTRIENT_KCAL_ATWATER_GENERAL),
-                values.get(NUTRIENT_KCAL_ATWATER_SPECIFIC)));
+                values.get(NUTRIENT_KCAL_ATWATER_SPECIFIC),
+                USDAEnergy.kcalFromKj(n.getEnergyKj()),
+                USDAEnergy.kcalFromMacros(n.getProteins(), n.getCarbohydrates(),
+                        n.getFat(), n.getAlcohol())));
         if (n.getEnergyKj() == null && n.getEnergyKcal() != null) {
             n.setEnergyKj(n.getEnergyKcal() * KJ_PER_KCAL);
         }
