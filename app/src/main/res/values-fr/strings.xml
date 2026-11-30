@@ -104,7 +104,6 @@
     <string name="nutrition_per_custom">pour %1$s</string>
     <string name="nutrition_density_adjusted">Densité ajustée pour liquide</string>
     <string name="nutrition_serving_unavailable">Taille de portion non disponible</string>
-    <string name="nutrition_incomplete">Données nutritionnelles incomplètes</string>
 
     <!-- Nutrition Label Headers -->
     <string name="nutrition_label_nutrient_column">Nutriments</string>
@@ -133,8 +132,6 @@
     <string name="vitamins_and_minerals">Vitamines et minéraux</string>
     <string name="additional_fats">Autres lipides</string>
     <string name="nutrition_label_footer">*AR = Apports de référence pour un adulte type (8400 kJ / 2000 kcal).</string>
-    <string name="nutrient_of_which_saturated">dont saturés</string>
-    <string name="nutrient_of_which_sugars">dont sucres</string>
 
     <!-- Category Comparison -->
     <string name="category_comparison_title">Comparé à %1$s</string>

@@ -104,7 +104,6 @@
     <string name="nutrition_per_custom">per %1$s</string>
     <string name="nutrition_density_adjusted">Density adjusted for liquid</string>
     <string name="nutrition_serving_unavailable">Serving size not available</string>
-    <string name="nutrition_incomplete">Incomplete nutrition data</string>
 
     <!-- Nutrition Label Headers -->
     <string name="nutrition_label_nutrient_column">Nutrients</string>
@@ -133,8 +132,6 @@
     <string name="vitamins_and_minerals">Vitamins and Minerals</string>
     <string name="additional_fats">Additional Fats</string>
     <string name="nutrition_label_footer">* The % Daily Value (DV) tells you how much a nutrient in a serving of food contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.</string>
-    <string name="nutrient_of_which_saturated">of which saturated</string>
-    <string name="nutrient_of_which_sugars">of which sugars</string>
 
     <!-- Category Comparison -->
     <string name="category_comparison_title">Compared to %1$s</string>
