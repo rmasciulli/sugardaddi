@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    nutrition_label_row_summary_indented.xml - SUMMARY mode indented row (level 1, 2 columns).
+    nutrition_label_row_summary.xml - SUMMARY mode row, top level (indent level 0) (2 columns: nutrient, meal total).
 
-    TYPOGRAPHY: textAppearanceBodySmall (12sp) for name and value.
-    Same indentation rules as detailed mode.
+    TEXT (sizes in res/values/nutrition_text.xml): Primary role. Name in colorOnSurface, value in
+    colorOnSurfaceVariant. No indent (this layout used to be a copy of
+    the indented one, so top-level rows were indented too).
+    Same indents, shades and row lines as the DETAILED rows; no sliding names
+    here, the name wraps beside the single value column.
     DARK MODE: no background (the table box shows through).
 -->
 <LinearLayout
@@ -18,40 +21,42 @@
         android:orientation="horizontal"
         android:paddingStart="6dp"
         android:paddingEnd="6dp"
-        android:paddingTop="4dp"
-        android:paddingBottom="4dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
         android:gravity="center_vertical"
-        android:minHeight="32dp">
+        android:minHeight="36dp">
 
-        <!-- Column 1: Indented nutrient name -->
+        <!-- Column 1: nutrient name -->
         <TextView
             android:id="@+id/nutrientName"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="2"
-            android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            android:paddingStart="16dp"
+            android:textAppearance="@style/TextAppearance.SugarDaddi.Nutrition.Primary"
+            android:textColor="?attr/colorOnSurface"
+            android:paddingStart="0dp"
             android:paddingEnd="8dp"
-            android:text="  of which saturated" />
+            android:text="Nutrient" />
 
-        <!-- Column 2: Value -->
+        <!-- Column 2: meal total -->
         <TextView
             android:id="@+id/nutrientTotal"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.SugarDaddi.Nutrition.Primary"
             android:textColor="?attr/colorOnSurfaceVariant"
             android:gravity="end"
             android:text="0 g" />
 
     </LinearLayout>
 
+    <!-- Row divider - light separator, not a strong line -->
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_marginStart="24dp"
+        android:layout_marginStart="8dp"
         android:layout_marginEnd="8dp"
         android:background="?attr/colorOnSurface"
         android:alpha="0.1" />

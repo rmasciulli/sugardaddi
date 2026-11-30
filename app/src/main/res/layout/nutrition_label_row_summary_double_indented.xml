@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    nutrition_label_row_summary_double_indented.xml - SUMMARY mode double-indented row (level 2).
+    nutrition_label_row_summary_double_indented.xml - SUMMARY mode row, two levels down and more (indent level 2+) (2 columns: nutrient, meal total).
 
-    TYPOGRAPHY: textAppearanceLabelSmall (11sp) for name and value.
+    TEXT (sizes in res/values/nutrition_text.xml): Secondary role, like every sub-level. Name and value in
+    colorOnSurfaceVariant at 70% (third grey shade). 32dp indent, 16dp
+    more per level past 2 (in code).
+    Same indents, shades and row lines as the DETAILED rows; no sliding names
+    here, the name wraps beside the single value column.
     DARK MODE: no background (the table box shows through).
 -->
 <LinearLayout
@@ -22,31 +26,35 @@
         android:gravity="center_vertical"
         android:minHeight="28dp">
 
-        <!-- Column 1: Double-indented nutrient name -->
+        <!-- Column 1: nutrient name -->
         <TextView
             android:id="@+id/nutrientName"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="2"
-            android:textAppearance="?attr/textAppearanceLabelSmall"
+            android:textAppearance="@style/TextAppearance.SugarDaddi.Nutrition.Secondary"
             android:textColor="?attr/colorOnSurfaceVariant"
+            android:alpha="@dimen/nutrition_deep_alpha"
             android:paddingStart="32dp"
             android:paddingEnd="8dp"
-            android:text="    DHA" />
+            android:text="Nutrient" />
 
-        <!-- Column 2: Value -->
+        <!-- Column 2: meal total -->
         <TextView
             android:id="@+id/nutrientTotal"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textAppearance="?attr/textAppearanceLabelSmall"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.SugarDaddi.Nutrition.Secondary"
             android:textColor="?attr/colorOnSurfaceVariant"
+            android:alpha="@dimen/nutrition_deep_alpha"
             android:gravity="end"
-            android:text="0 mg" />
+            android:text="0 g" />
 
     </LinearLayout>
 
+    <!-- Row divider - light separator, not a strong line -->
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
