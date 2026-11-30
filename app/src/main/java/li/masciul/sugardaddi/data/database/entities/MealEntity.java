@@ -125,7 +125,6 @@ public class MealEntity {
         meal.setId(this.id);
         meal.setUserId(this.userId);
         meal.setCreatedAt(this.createdAt);
-        meal.setLastUpdated(this.lastUpdated);
 
         // Set primary content fields
         meal.setName(this.name);
@@ -182,6 +181,11 @@ public class MealEntity {
         }
 
         // NOTE: Nutrition NOT set here - must be loaded via MealWithNutrition
+
+        // Last, on purpose: Meal setters stamp lastUpdated "now" (touch()), so
+        // setting it first made every meal read from the database look just
+        // edited.
+        meal.setLastUpdated(this.lastUpdated);
         return meal;
     }
 

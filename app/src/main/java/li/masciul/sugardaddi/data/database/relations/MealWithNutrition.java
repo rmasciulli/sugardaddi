@@ -51,8 +51,10 @@ public class MealWithNutrition {
             return null;
         }
 
-        // Convert meal entity to domain model
+        // Convert meal entity to domain model. setProvidedNutrition() stamps
+        // lastUpdated "now" (touch()): the stored value is put back at the end.
         Meal mealModel = meal.toMeal();
+        long lastUpdated = mealModel.getLastUpdated();
 
         // Portions in display order (Room doesn't order relation rows). Still
         // unresolved: MealRepository attaches each product/recipe afterwards.
@@ -71,6 +73,8 @@ public class MealWithNutrition {
             mealModel.setProvidedNutrition(nutrition.toNutrition());
         }
 
+        // A read is not an update
+        mealModel.setLastUpdated(lastUpdated);
         return mealModel;
     }
 

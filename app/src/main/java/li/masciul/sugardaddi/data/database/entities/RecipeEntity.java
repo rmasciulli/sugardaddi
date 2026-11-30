@@ -234,7 +234,6 @@ public class RecipeEntity {
         recipe.setId(this.id);
         recipe.setAuthorId(this.authorId);
         recipe.setCreatedAt(this.createdAt);
-        recipe.setLastUpdated(this.lastUpdated);
 
         // Set primary content fields
         recipe.setName(this.name);
@@ -343,6 +342,10 @@ public class RecipeEntity {
 
         // NOTE: Nutrition NOT set here - must be loaded via RecipeWithNutrition
 
+        // Last, on purpose: most Recipe setters stamp lastUpdated "now"
+        // (touch()), so setting it first let every read turn a cached recipe
+        // into a fresh one, saved back as such (staleness checks never fired).
+        recipe.setLastUpdated(this.lastUpdated);
         return recipe;
     }
 

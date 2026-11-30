@@ -58,28 +58,29 @@ public class RecipeWithNutrition {
             return null;
         }
 
-        // Convert recipe entity to domain model
+        // Convert recipe entity to domain model. The setters below stamp
+        // lastUpdated "now" (touch()): the stored value is put back at the end.
         Recipe recipeModel = recipe.toRecipe();
+        long lastUpdated = recipeModel.getLastUpdated();
 
         // Add nutrition if available
         if (nutrition != null) {
             recipeModel.setNutrition(nutrition.toNutrition());
         }
 
-        // User data. Recipe.setFavorite() stamps lastUpdated (touch()), which
-        // would make a cached recipe look freshly synced: keep the stored value.
+        // User data
         UserItemDataEntity data = userData();
         if (data != null) {
-            long lastUpdated = recipeModel.getLastUpdated();
             recipeModel.setFavorite(data.isFavorite());
             recipeModel.setUserImagePath(data.getImagePath());
             recipeModel.setUserThumbnailPath(data.getThumbnailPath());
             recipeModel.setUserServing(data.getServingQuantity(),
                     UserItemDataEntity.servingUnitOf(data));
             recipeModel.setUserPreferredUnit(UserItemDataEntity.preferredUnitOf(data));
-            recipeModel.setLastUpdated(lastUpdated);
         }
 
+        // A read is not an update: a cached recipe must not look freshly synced
+        recipeModel.setLastUpdated(lastUpdated);
         return recipeModel;
     }
 
