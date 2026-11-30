@@ -26,6 +26,7 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import li.masciul.sugardaddi.R;
 import li.masciul.sugardaddi.core.enums.MealType;
 import li.masciul.sugardaddi.core.enums.NutrientBannerStyle;
+import li.masciul.sugardaddi.core.interfaces.Nutritional;
 import li.masciul.sugardaddi.core.interfaces.Searchable;
 import li.masciul.sugardaddi.core.models.FoodPortion;
 import li.masciul.sugardaddi.core.models.FoodProduct;
@@ -283,8 +284,14 @@ public class MealDetailsActivity extends BaseActivity {
         componentsAdapter.setQuantityResolver((item, position) -> {
             FoodPortion portion = portionAt(position);
             if (portion == null) return null;
-            // The logged amount, as logged: "2 servings (80 g)", "250 ml".
-            String logged = MealEntryLabel.format(MealDetailsActivity.this, portion.getQuantity());
+            // The logged amount, as logged: "2 servings (80 g)", "250 ml", and
+            // "200 ml prepared" for an item whose values are for the prepared
+            // product (the amount is of the prepared food).
+            boolean prepared = item instanceof Nutritional
+                    && ((Nutritional) item).getNutrition() != null
+                    && ((Nutritional) item).getNutrition().isPrepared();
+            String logged = MealEntryLabel.format(MealDetailsActivity.this,
+                    portion.getQuantity(), prepared);
             if (logged != null) return logged + " - ";
             // Entries without a usable snapshot: previous rendering.
             ServingSize serving = portion.getServing();

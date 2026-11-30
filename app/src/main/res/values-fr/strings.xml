@@ -717,6 +717,7 @@
     </plurals>
     <!-- "2 portions (80 g)" : texte des portions, puis la quantité enregistrée -->
     <string name="meal_entry_servings_amount">%1$s (%2$s)</string>
+    <string name="meal_entry_prepared">%1$s préparé</string>
 
     <!-- Saisie de quantité (QuantityInputView) -->
     <string name="quantity_page_servings">Nombre de portions</string>

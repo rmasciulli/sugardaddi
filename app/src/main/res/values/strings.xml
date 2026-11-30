@@ -718,6 +718,7 @@
     </plurals>
     <!-- "2 servings (80 g)": servings text, then the logged amount -->
     <string name="meal_entry_servings_amount">%1$s (%2$s)</string>
+    <string name="meal_entry_prepared">%1$s prepared</string>
 
     <!-- Quantity input (QuantityInputView) -->
     <string name="quantity_page_servings">Number of servings</string>

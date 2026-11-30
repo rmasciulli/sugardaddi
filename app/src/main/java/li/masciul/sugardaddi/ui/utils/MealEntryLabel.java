@@ -20,6 +20,9 @@ import li.masciul.sugardaddi.ui.components.QuantityText;
  *   servings, serving size known   -> "2 servings (80 g)"  / "2 portions (80 g)"
  *   servings, serving size unknown -> "1 serving"          / "1 portion"
  *   typed quantity                 -> "250 ml", "105 g"
+ *   values of the prepared product -> "200 ml prepared" (NutritionPreparation:
+ *   the amount is of the prepared food, water or milk included, so "20 g" of
+ *   a cocoa drink alone would be ambiguous)
  * Numbers go through QuantityText, so they look the same as in the quantity input.
  *
  * PLURALS WITH DECIMALS: Android's plural resources only take whole numbers,
@@ -32,6 +35,22 @@ public final class MealEntryLabel {
 
     private MealEntryLabel() {
         // Static helpers only
+    }
+
+    /**
+     * The label, followed by "prepared" when the item's values are for the
+     * prepared product.
+     *
+     * @return the label, or null when the snapshot is missing or holds nothing
+     *         to show (the caller then falls back to its own text)
+     */
+    @Nullable
+    public static String format(@NonNull Context context, @Nullable PortionQuantity quantity,
+                                boolean prepared) {
+        String label = format(context, quantity);
+        return label != null && prepared
+                ? context.getString(R.string.meal_entry_prepared, label)
+                : label;
     }
 
     /**
