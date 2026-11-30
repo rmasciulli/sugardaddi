@@ -87,7 +87,9 @@ public class ServingSize {
     }
 
     /**
-     * Get the serving size as grams (for nutrition calculations)
+     * The serving in grams: the source's gram equivalent, else a weight unit's
+     * own conversion. Null for a volume or a count without a gram equivalent:
+     * going from ml to g needs the food's density (DensityConversion).
      */
     public Double getAsGrams() {
         if (gramEquivalent != null) {
@@ -102,7 +104,8 @@ public class ServingSize {
     }
 
     /**
-     * Get the serving size as ml (for liquid nutrition calculations)
+     * The serving in ml: the source's ml equivalent, else a volume unit's own
+     * conversion. Null for a weight or a count without a ml equivalent.
      */
     public Double getAsMilliliters() {
         if (mlEquivalent != null) {
@@ -224,36 +227,6 @@ public class ServingSize {
     }
 
     // ========== CONVERSION METHODS ==========
-
-    /**
-     * Convert this serving to a different unit
-     */
-    public ServingSize convertTo(Unit targetUnit) {
-        if (quantity == null || unit == null || targetUnit == null) {
-            return this; // Can't convert
-        }
-
-        Double grams = unit.convertToGrams(quantity);
-        if (grams == null) {
-            return this; // Can't convert
-        }
-
-        Double targetQuantity = targetUnit.convertFromGrams(grams);
-        if (targetQuantity == null) {
-            return this; // Can't convert
-        }
-
-        ServingSize converted = new ServingSize();
-        converted.quantity = targetQuantity;
-        converted.unit = targetUnit;
-        converted.description = converted.formatDescription();
-        converted.gramEquivalent = this.gramEquivalent;
-        converted.mlEquivalent = this.mlEquivalent;
-        converted.isApproximate = true; // Conversions are approximate
-        converted.source = this.source;
-
-        return converted;
-    }
 
     /**
      * Scale this serving by a multiplier

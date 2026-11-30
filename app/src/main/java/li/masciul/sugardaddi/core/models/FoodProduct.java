@@ -159,9 +159,8 @@ public class FoodProduct implements Nutritional, Searchable, Categorizable, Alle
      * per-100g values, ml for per-100ml), in source order. servingSize is the
      * typical one; this is the full set. It holds a serving in the OTHER unit
      * only when the nutrition has a density: such a serving must be read with
-     * DensityConversion.servingIn(), never getAsGrams() (Unit.ML converts 1:1
-     * to grams, so "240 ml" next to per-100g values would read as 240 g).
-     * The same goes for servingSize.
+     * DensityConversion.servingIn() (getAsGrams() of a "240 ml" serving is
+     * null: Unit converts within a kind only). The same goes for servingSize.
      */
     private List<ServingSize> servingOptions = new ArrayList<>();
 

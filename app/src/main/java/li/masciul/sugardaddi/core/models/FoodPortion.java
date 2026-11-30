@@ -185,9 +185,10 @@ public class FoodPortion {
      *   it is converted through the item's CURRENT density, like per-100
      *   nutrition, which is not frozen either. No density: no amount, never a
      *   1:1 reading (decision, unit preference).
-     * - Weight or volume units (G, ML, KG...) without a snapshot: the
-     *   serving's own conversion, where Unit.ML counts 1:1 (recipe
-     *   ingredients; unchanged).
+     * - Weight or volume units (G, ML, KG...) without a snapshot (recipe
+     *   ingredients): the serving read in the item's basis unit, through its
+     *   density when the units differ; no density, no amount (it used to
+     *   count a ml as a gram).
      * - SERVING / PORTION: quantity x the item's own serving weight, read
      *   from the resolved item at calculation time - "2 servings" of a bar
      *   whose serving is 40 g is 80 g, and stays right if the source later
@@ -208,8 +209,13 @@ public class FoodPortion {
         // built through the generic ServingSize constructor).
         if (serving == null) return null;
 
-        // An explicit gram equivalent or a weight/volume unit always wins.
-        Double direct = serving.getAsGrams();
+        // A weight or volume, or an explicit gram / ml equivalent, read in the
+        // basis unit of the item (grams when it is not resolved).
+        Searchable resolvedItem = getResolvedItem();
+        Nutritional nutritional = resolvedItem instanceof Nutritional
+                ? (Nutritional) resolvedItem : null;
+        Double direct = DensityConversion.servingIn(serving, basisUnitOf(nutritional),
+                densityOf(nutritional));
         if (direct != null) return direct;
 
         Unit unit = serving.getUnit();
@@ -504,7 +510,15 @@ public class FoodPortion {
         if (unit == Unit.SERVING || unit == Unit.PORTION) {
             return PortionQuantity.ofServings(amount, servingQuantity, entryUnit);
         }
-        Double total = new ServingSize(amount, unit).getAsGrams();
+        // The amount in its own kind (g or ml), then in the entry's unit
+        // through the item's density; no density, no conversion.
+        Unit kind = DensityConversion.kindOf(unit);
+        ServingSize typed = new ServingSize(amount, unit);
+        Double own = kind == Unit.ML ? typed.getAsMilliliters()
+                : kind == Unit.G ? typed.getAsGrams() : null;
+        Double total = own != null
+                ? DensityConversion.convert(own, kind, entryUnit, densityOf(item))
+                : null;
         if (total == null || total <= 0) {
             // A unit with no weight (PIECE, OTHER...): keep what we were given.
             return PortionQuantity.fromServingSize(new ServingSize(amount, unit));

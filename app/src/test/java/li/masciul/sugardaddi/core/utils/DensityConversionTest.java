@@ -104,9 +104,28 @@ public class DensityConversionTest {
     }
 
     @Test
-    public void servingIn_otherKindWithoutDensity_keepsTheHistoricalReading() {
-        // ServingSize counts a ml as a gram: unchanged behaviour without a density
-        assertEquals(250.0, DensityConversion.servingIn(new ServingSize(250, Unit.ML), Unit.G, null), EPS);
+    public void servingIn_otherKindWithoutDensity_isNull() {
+        // No density, no conversion: a ml is not a gram (it used to read 250)
+        assertNull(DensityConversion.servingIn(new ServingSize(250, Unit.ML), Unit.G, null));
+        assertNull(DensityConversion.servingIn(new ServingSize(30, Unit.G), Unit.ML, null));
+        assertNull(DensityConversion.servingIn(new ServingSize(1, Unit.CUP), Unit.G, null));
+    }
+
+    @Test
+    public void servingIn_otherKindWithoutDensity_keepsTheSourceEquivalent() {
+        // "1 cup (244 g)": the source states the grams itself
+        ServingSize cup = new ServingSize(1, Unit.CUP);
+        cup.setGramEquivalent(244.0);
+        assertEquals(244.0, DensityConversion.servingIn(cup, Unit.G, null), EPS);
+    }
+
+    @Test
+    public void servingIn_countUnits_haveNoWeightOfTheirOwn() {
+        // "1 slice" used to be 30 g (an invented average)
+        assertNull(DensityConversion.servingIn(new ServingSize(1, Unit.SLICE), Unit.G, null));
+        ServingSize slice = new ServingSize(1, Unit.SLICE);
+        slice.setGramEquivalent(25.0);
+        assertEquals(25.0, DensityConversion.servingIn(slice, Unit.G, null), EPS);
     }
 
     @Test

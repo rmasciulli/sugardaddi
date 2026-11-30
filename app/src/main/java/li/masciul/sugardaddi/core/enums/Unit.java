@@ -3,59 +3,75 @@ package li.masciul.sugardaddi.core.enums;
 /**
  * Unit - Measurement units for serving sizes and ingredients
  *
- * Provides conversion capabilities and standardized display
- * for all measurement units used in the app
+ * Provides conversion within a kind and standardized display for all
+ * measurement units used in the app.
+ *
+ * ONE KIND PER UNIT (Romain, 2026-11-30): a weight unit converts to grams
+ * only, a volume unit to milliliters only. Going from one to the other needs
+ * the food's density, which only DensityConversion applies (source-derived
+ * densities, Nutrition.getDensity()). Every unit used to have both, the same
+ * number, so a ml counted as a gram ("250 ml" of oil read as 250 g, a cup as
+ * 240 g) wherever a serving was read without a density.
+ *
+ * NO INVENTED WEIGHTS: count and size units (slice, clove, bulb, head, bunch,
+ * stalk, leaf, small / medium / large) have no weight of their own. They used
+ * to carry averages (a slice 30 g, a medium fruit 150 g) that no source gave:
+ * "1 slice" is now an amount only when the source says how much it weighs
+ * (ServingSize's gram or ml equivalent).
  */
 public enum Unit {
 
     // ========== WEIGHT UNITS ==========
-    G("g", "gram", "grams", UnitType.WEIGHT, 1.0, 1.0),
-    KG("kg", "kilogram", "kilograms", UnitType.WEIGHT, 1000.0, 1000.0),
-    MG("mg", "milligram", "milligrams", UnitType.WEIGHT, 0.001, 0.001),
-    CG("cg", "centigram", "centigrams", UnitType.WEIGHT, 0.01, 0.01),
-    OZ("oz", "ounce", "ounces", UnitType.WEIGHT, 28.35, 28.35),
-    LB("lb", "pound", "pounds", UnitType.WEIGHT, 453.59, 453.59),
+    // Grams only: a weight is a volume only through a density.
+    G("g", "gram", "grams", UnitType.WEIGHT, 1.0, null),
+    KG("kg", "kilogram", "kilograms", UnitType.WEIGHT, 1000.0, null),
+    MG("mg", "milligram", "milligrams", UnitType.WEIGHT, 0.001, null),
+    CG("cg", "centigram", "centigrams", UnitType.WEIGHT, 0.01, null),
+    OZ("oz", "ounce", "ounces", UnitType.WEIGHT, 28.35, null),
+    LB("lb", "pound", "pounds", UnitType.WEIGHT, 453.59, null),
 
     // ========== VOLUME UNITS ==========
-    ML("ml", "milliliter", "milliliters", UnitType.VOLUME, 1.0, 1.0),
-    L("l", "liter", "liters", UnitType.VOLUME, 1000.0, 1000.0),
-    CL("cl", "centiliter", "centiliters", UnitType.VOLUME, 10.0, 10.0),
-    DL("dl", "deciliter", "deciliters", UnitType.VOLUME, 100.0, 100.0),
+    // Milliliters only: a volume is a weight only through a density.
+    ML("ml", "milliliter", "milliliters", UnitType.VOLUME, null, 1.0),
+    L("l", "liter", "liters", UnitType.VOLUME, null, 1000.0),
+    CL("cl", "centiliter", "centiliters", UnitType.VOLUME, null, 10.0),
+    DL("dl", "deciliter", "deciliters", UnitType.VOLUME, null, 100.0),
 
     // ========== US VOLUME UNITS ==========
-    FL_OZ("fl oz", "fluid ounce", "fluid ounces", UnitType.VOLUME, 29.57, 29.57),
-    CUP("cup", "cup", "cups", UnitType.VOLUME, 240.0, 240.0),
-    PINT("pint", "pint", "pints", UnitType.VOLUME, 473.18, 473.18),
-    QUART("quart", "quart", "quarts", UnitType.VOLUME, 946.35, 946.35),
-    GALLON("gallon", "gallon", "gallons", UnitType.VOLUME, 3785.41, 3785.41),
+    FL_OZ("fl oz", "fluid ounce", "fluid ounces", UnitType.VOLUME, null, 29.57),
+    CUP("cup", "cup", "cups", UnitType.VOLUME, null, 240.0),
+    PINT("pint", "pint", "pints", UnitType.VOLUME, null, 473.18),
+    QUART("quart", "quart", "quarts", UnitType.VOLUME, null, 946.35),
+    GALLON("gallon", "gallon", "gallons", UnitType.VOLUME, null, 3785.41),
 
     // ========== COOKING UNITS ==========
-    TSP("tsp", "teaspoon", "teaspoons", UnitType.VOLUME, 5.0, 5.0),
-    TBSP("tbsp", "tablespoon", "tablespoons", UnitType.VOLUME, 15.0, 15.0),
+    TSP("tsp", "teaspoon", "teaspoons", UnitType.VOLUME, null, 5.0),
+    TBSP("tbsp", "tablespoon", "tablespoons", UnitType.VOLUME, null, 15.0),
 
     // ========== PIECE/COUNT UNITS ==========
+    // No weight of their own: only the source's gram / ml equivalent counts.
     PIECE("piece", "piece", "pieces", UnitType.COUNT, null, null),
-    SLICE("slice", "slice", "slices", UnitType.COUNT, 30.0, 30.0), // Average bread slice
+    SLICE("slice", "slice", "slices", UnitType.COUNT, null, null),
     SERVING("serving", "serving", "servings", UnitType.COUNT, null, null),
     PORTION("portion", "portion", "portions", UnitType.COUNT, null, null),
 
     // ========== FOOD-SPECIFIC UNITS ==========
-    CLOVE("clove", "clove", "cloves", UnitType.COUNT, 3.0, 3.0),     // Garlic clove
-    BULB("bulb", "bulb", "bulbs", UnitType.COUNT, 40.0, 40.0),       // Garlic bulb
-    HEAD("head", "head", "heads", UnitType.COUNT, 500.0, 500.0),     // Lettuce head
-    BUNCH("bunch", "bunch", "bunches", UnitType.COUNT, 100.0, 100.0), // Herb bunch
-    STALK("stalk", "stalk", "stalks", UnitType.COUNT, 15.0, 15.0),   // Celery stalk
-    LEAF("leaf", "leaf", "leaves", UnitType.COUNT, 2.0, 2.0),        // Individual leaf
+    CLOVE("clove", "clove", "cloves", UnitType.COUNT, null, null),
+    BULB("bulb", "bulb", "bulbs", UnitType.COUNT, null, null),
+    HEAD("head", "head", "heads", UnitType.COUNT, null, null),
+    BUNCH("bunch", "bunch", "bunches", UnitType.COUNT, null, null),
+    STALK("stalk", "stalk", "stalks", UnitType.COUNT, null, null),
+    LEAF("leaf", "leaf", "leaves", UnitType.COUNT, null, null),
 
     // ========== SIZE-BASED UNITS ==========
-    SMALL("small", "small", "small", UnitType.SIZE, 80.0, 80.0),     // Small fruit
-    MEDIUM("medium", "medium", "medium", UnitType.SIZE, 150.0, 150.0), // Medium fruit
-    LARGE("large", "large", "large", UnitType.SIZE, 250.0, 250.0),   // Large fruit
+    SMALL("small", "small", "small", UnitType.SIZE, null, null),
+    MEDIUM("medium", "medium", "medium", UnitType.SIZE, null, null),
+    LARGE("large", "large", "large", UnitType.SIZE, null, null),
 
     // ========== SPECIAL UNITS ==========
-    PINCH("pinch", "pinch", "pinches", UnitType.VOLUME, 0.3, 0.3),   // Tiny amount
-    DASH("dash", "dash", "dashes", UnitType.VOLUME, 0.6, 0.6),       // Small amount
-    DROP("drop", "drop", "drops", UnitType.VOLUME, 0.05, 0.05),      // Liquid drop
+    PINCH("pinch", "pinch", "pinches", UnitType.VOLUME, null, 0.3),
+    DASH("dash", "dash", "dashes", UnitType.VOLUME, null, 0.6),
+    DROP("drop", "drop", "drops", UnitType.VOLUME, null, 0.05),
 
     // ========== CUSTOM/OTHER ==========
     OTHER("other", "other", "other", UnitType.OTHER, null, null);
@@ -64,8 +80,8 @@ public enum Unit {
     private final String singular;
     private final String plural;
     private final UnitType type;
-    private final Double gramsEquivalent;    // How many grams this unit equals (for 1 unit)
-    private final Double mlEquivalent;       // How many ml this unit equals (for 1 unit)
+    private final Double gramsEquivalent;    // Grams in 1 unit: weight units only
+    private final Double mlEquivalent;       // Milliliters in 1 unit: volume units only
 
     Unit(String abbreviation, String singular, String plural, UnitType type,
          Double gramsEquivalent, Double mlEquivalent) {
@@ -99,7 +115,10 @@ public enum Unit {
     // ========== CONVERSION METHODS ==========
 
     /**
-     * Convert quantity of this unit to grams
+     * Convert quantity of this unit to grams.
+     *
+     * @return null for anything but a weight unit (a volume needs a density:
+     *         DensityConversion)
      */
     public Double convertToGrams(double quantity) {
         if (gramsEquivalent == null) {
@@ -109,33 +128,16 @@ public enum Unit {
     }
 
     /**
-     * Convert quantity of this unit to milliliters
+     * Convert quantity of this unit to milliliters.
+     *
+     * @return null for anything but a volume unit (a weight needs a density:
+     *         DensityConversion)
      */
     public Double convertToMilliliters(double quantity) {
         if (mlEquivalent == null) {
             return null; // Cannot convert
         }
         return quantity * mlEquivalent;
-    }
-
-    /**
-     * Convert grams to this unit
-     */
-    public Double convertFromGrams(double grams) {
-        if (gramsEquivalent == null || gramsEquivalent == 0) {
-            return null; // Cannot convert
-        }
-        return grams / gramsEquivalent;
-    }
-
-    /**
-     * Convert milliliters to this unit
-     */
-    public Double convertFromMilliliters(double ml) {
-        if (mlEquivalent == null || mlEquivalent == 0) {
-            return null; // Cannot convert
-        }
-        return ml / mlEquivalent;
     }
 
     // ========== UTILITY METHODS ==========

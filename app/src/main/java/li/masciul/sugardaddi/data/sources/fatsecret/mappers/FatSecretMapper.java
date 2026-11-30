@@ -510,8 +510,8 @@ public final class FatSecretMapper {
      * converts them through that density (DensityConversion), so a
      * "1 cup (240 ml)" next to per-100 g values is read as 240 ml x density.
      * Dropped:
-     * - servings in the other unit when there is no density: they would be
-     *   read 1:1 (ServingSize counts a ml as a gram).
+     * - servings in the other unit when there is no density: they cannot be
+     *   read in the basis unit (no g / ml conversion without a density).
      * - "oz" servings: FatSecret doesn't say whether that is a mass ounce
      *   (28.35 g) or a fluid ounce (29.57 ml).
      * - servings with no metric amount at all (e.g. a brand's "1 bar").

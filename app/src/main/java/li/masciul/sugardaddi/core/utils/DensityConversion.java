@@ -22,8 +22,8 @@ import li.masciul.sugardaddi.core.models.ServingSize;
  *   own kind (a cup is a volume, an ounce a weight) through ServingSize.
  * - No density, no conversion: null. Callers decide what null means (an
  *   unknown amount for a logged entry, the fallback amount for a default...).
- *   The one exception is servingIn(), which keeps the app's historical reading
- *   for servings, see there.
+ *   No exception (Romain, 2026-11-30): servings used to be read 1:1 without a
+ *   density ("250 ml" as 250 g); Unit itself no longer does that either.
  *
  * Plain Java (no Android), covered by DensityConversionTest.
  */
@@ -80,12 +80,12 @@ public final class DensityConversion {
      * volume, the explicit equivalents of ServingSize winning), then converted
      * through the density when the kinds differ.
      *
-     * Without a density, the historical reading is kept: ServingSize counts a
-     * ml as a gram, so "250 ml" read in grams is 250. Every serving reader used
-     * that before; it is left as is here rather than changed silently (open
-     * question, see the roadmap's loose ends).
+     * Without a density, only what the source itself states in the target
+     * unit counts: "1 cup (244 g)" read in grams is 244 (its gram equivalent),
+     * a bare "250 ml" read in grams is null. It used to be 250 (a ml counted as
+     * a gram).
      *
-     * @return the size, or null when the serving has none
+     * @return the size, or null when the serving has none in that unit
      */
     @Nullable
     public static Double servingIn(@Nullable ServingSize serving, @NonNull Unit target,
@@ -99,7 +99,9 @@ public final class DensityConversion {
                 if (converted != null) return converted;
             }
         }
-        // Same kind, no unit kind (a "1 slice" with a gram equivalent), or no density.
+        // Same kind, no unit kind (a "1 slice" with a gram equivalent), or the
+        // other kind without a density: only an equivalent in the target unit
+        // stated by the source (Unit converts within a kind only).
         Double size = target == Unit.ML ? serving.getAsMilliliters() : serving.getAsGrams();
         return isPositive(size) ? size : null;
     }

@@ -272,8 +272,8 @@ public class NutritionLabelManager<T extends Searchable & Nutritional> {
      * (g or ml) - this returns only the number, read in that unit. A serving
      * in the other unit (FatSecret's "1 cup (240 ml)" on a per-100 g drink)
      * is converted through the item's density when it has one
-     * (DensityConversion); without one, a user value in the other unit is
-     * ignored and a source serving keeps the historical reading.
+     * (DensityConversion); without one, a value in the other unit is ignored
+     * (user or source), never read 1:1.
      */
     public static double defaultAmountFor(@NonNull Nutritional item) {
         // Meal.getNutrition() is already an absolute total (summed across

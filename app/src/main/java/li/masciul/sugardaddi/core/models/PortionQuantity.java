@@ -106,8 +106,8 @@ public final class PortionQuantity {
     /**
      * Best-effort snapshot of a portion that only has a free-form ServingSize
      * (built before snapshots existed, or through the generic constructor).
-     * SERVING/PORTION units become a servings entry; anything else a quantity
-     * entry in grams, or ml for ML.
+     * SERVING/PORTION units become a servings entry; a weight a quantity entry
+     * in grams, a volume one in ml (a cup used to become 240 g).
      */
     public static PortionQuantity fromServingSize(ServingSize serving) {
         if (serving == null) {
@@ -119,9 +119,10 @@ public final class PortionQuantity {
             return restore(InputMode.SERVINGS, serving.getQuantity(), null, total,
                     total != null ? Unit.G : null);
         }
-        Double total = serving.getAsGrams();
+        boolean volume = servingUnit != null && servingUnit.getType() == Unit.UnitType.VOLUME;
+        Double total = volume ? serving.getAsMilliliters() : serving.getAsGrams();
         return restore(InputMode.QUANTITY, null, null, total,
-                total != null ? (servingUnit == Unit.ML ? Unit.ML : Unit.G) : null);
+                total != null ? (volume ? Unit.ML : Unit.G) : null);
     }
 
     // ========== CONVERSION ==========
