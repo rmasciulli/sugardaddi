@@ -16,11 +16,13 @@ import java.util.Locale;
  * - Score: Includes relevance "_score" for each hit
  * - Completeness: Has direct "completeness" field (0.0-1.0)
  *
- * FIELD NAMING CONVENTIONS:
- * - Language-specific: product_name_en, product_name_fr, agribalyse.name_en
- * - Arrays: brands[], categories_tags[]
- * - Nested: agribalyse.name_xx, images.front_xx.sizes
- * - Scores: nutrition_grades (singular), ecoscore_grade
+ * FIELD NAMING CONVENTIONS (search-a-licious 2.0, 2026-11-24):
+ * - Language-specific: product_name_en, product_name_fr, generic_name_fr
+ * - Taxonomy ids: brands[] ("xx:nestle"), categories[] ("en:beverages")
+ * - Scores: nutrition_grades (plural), environmental_score_grade
+ * 1.4 names that no longer exist: categories_tags (now categories),
+ * ecoscore_grade (now environmental_score_grade), ecoscore_data and its
+ * agribalyse names (not indexed any more). See SearchAliciousHit.
  *
  * @author SugarDaddi Team
  * @version 2.0 (Search-a-licious Integration)
@@ -44,20 +46,21 @@ public final class SearchAliciousConstants {
      */
     public static final String SEARCH_RESULTS_FIELDS =
             "code," +                           // Barcode (for navigation to details)
-                    "product_name," +                   // Default product name
+                    "product_name," +                   // Name, main language
                     "product_name_en," +                // English name
-                    "product_name_fr," +                // French name (fallback)
-                    "brands," +                         // Brand array (use [0])
-                    "categories_tags," +                // Category tags array
-                    "agribalyse.name_en," +             // Agribalyse category (EN)
-                    "agribalyse.name_fr," +             // Agribalyse category (FR)
+                    "product_name_fr," +                // French name
+                    "generic_name," +                   // Generic names: same name
+                    "generic_name_en," +                // fallback chain as the
+                    "generic_name_fr," +                // product API (OffProductNames)
+                    "brands," +                         // Brand taxonomy ids ("xx:nestle")
+                    "categories," +                     // Category taxonomy ids
                     "image_url," +                      // Main product image
                     "image_front_url," +                // Front image (preferred)
                     "image_front_small_url," +          // Small front image (fastest)
                     "image_small_url," +                // Small image (fallback)
                     "nutrition_grades," +               // Nutri-Score (a-e)
-                    "ecoscore_grade," +                 // Eco-Score (a-e)
-                    "quantity," +                       // Serving size/quantity
+                    "environmental_score_grade," +      // Green-Score (was ecoscore_grade)
+                    "quantity," +                       // Package quantity
                     "completeness," +                   // Data quality score (0.0-1.0)
                     "_score";                           // ES relevance score
 

@@ -396,21 +396,6 @@ public class SearchAliciousResponse {
         return filtered;
     }
 
-    /**
-     * Get only pertinent hits (using isPertinent() check)
-     *
-     * @return List of hits that meet minimum quality standards
-     */
-    public List<SearchAliciousHit> getPertinentHits() {
-        List<SearchAliciousHit> pertinent = new ArrayList<>();
-        for (SearchAliciousHit hit : getHits()) {
-            if (hit.isPertinent()) {
-                pertinent.add(hit);
-            }
-        }
-        return pertinent;
-    }
-
     // ========== OBJECT METHODS ==========
 
     @Override

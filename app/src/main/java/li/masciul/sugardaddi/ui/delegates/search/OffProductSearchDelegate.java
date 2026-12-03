@@ -21,7 +21,6 @@ import li.masciul.sugardaddi.data.sources.openfoodfacts.mappers.OffProductNames;
 import li.masciul.sugardaddi.ui.delegates.ItemViewDelegate;
 import li.masciul.sugardaddi.ui.delegates.ViewType;
 import li.masciul.sugardaddi.ui.utils.CardThumbnailHelper;
-import li.masciul.sugardaddi.utils.category.CategoryCleaner;
 import li.masciul.sugardaddi.utils.scores.ScoreOverlayHelper;
 import li.masciul.sugardaddi.utils.scores.ScoreUtils;
 import li.masciul.sugardaddi.ui.components.NutrientFormat;
@@ -160,9 +159,9 @@ public class OffProductSearchDelegate
         if (brand != null && !brand.trim().isEmpty()
                 && !brand.equalsIgnoreCase("unknown")
                 && !OffProductNames.titleIsBrand(title(product, language), brand)) {
-            String[] brands = brand.split(",");
-            String cleanBrand = CategoryCleaner.capitalizeWords(brands[0].trim());
-            holder.brandName.setText(cleanBrand);
+            // First brand as stored (OffBrands cleaned it): no recasing,
+            // which turned "LU" into "Lu" and "Coca-Cola" into "Coca-cola".
+            holder.brandName.setText(OffProductNames.firstBrand(brand));
             holder.brandName.setVisibility(View.VISIBLE);
         } else {
             holder.brandName.setVisibility(View.GONE);

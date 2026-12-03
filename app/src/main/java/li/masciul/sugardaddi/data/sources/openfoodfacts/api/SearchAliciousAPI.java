@@ -95,7 +95,7 @@ public interface SearchAliciousAPI {
      * NOT products.
      *
      * EXAMPLE REQUEST:
-     *   GET /autocomplete?q=choc&taxonomy_names=category,brand&lang=en&size=5
+     *   GET /autocomplete?q=choc&taxonomy_names=categories,brands&langs=en&size=5
      *
      * EXAMPLE RESPONSE:
      * {
@@ -106,11 +106,14 @@ public interface SearchAliciousAPI {
      *   ]
      * }
      *
-     * TAXONOMY NAMES (taxonomy_names parameter):
-     * - "category"    - food categories from OFF taxonomy
-     * - "brand"       - brand names
-     * - "ingredient"  - ingredient names
-     * - Multiple:     "category,brand" (comma-separated)
+     * TAXONOMY NAMES (taxonomy_names parameter, plural since search-a-licious
+     * 2.0; an unknown name gives an empty answer, not an error):
+     * - "categories"  - food categories from OFF taxonomy
+     * - "brands"      - brand names
+     * - "ingredients" - ingredient names
+     * - Multiple:     "categories,brands" (comma-separated)
+     * LANGUAGES: "langs" (comma-separated) since 2.0; "lang" is ignored and
+     * the answer comes in English.
      *
      * FUZZINESS:
      * - null / omit - exact prefix matching only
@@ -123,8 +126,8 @@ public interface SearchAliciousAPI {
      * Wire this when taxonomy suggestions ("Chocolates (category)") are added to the UI.
      *
      * @param query         Partial user input, e.g. "choc"
-     * @param taxonomyNames Comma-separated taxonomy names, e.g. "category,brand"
-     * @param lang          Single language code, e.g. "en"
+     * @param taxonomyNames Comma-separated taxonomy names, e.g. "categories,brands"
+     * @param langs         Comma-separated language codes, e.g. "fr,en"
      * @param size          Max suggestions (default 10)
      * @param fuzziness     Typo tolerance: null = none, 1 = 1 char, 2 = 2 chars
      * @return Call wrapping AutocompleteResponse (taxonomy options, not products)
@@ -133,7 +136,7 @@ public interface SearchAliciousAPI {
     Call<AutocompleteResponse> autocomplete(
             @Query("q") String query,
             @Query("taxonomy_names") String taxonomyNames,
-            @Query("lang") String lang,
+            @Query("langs") String langs,
             @Query("size") Integer size,
             @Query("fuzziness") Integer fuzziness
     );

@@ -21,26 +21,20 @@ import java.util.List;
  * KEY DIFFERENCES FROM OpenFoodFactsMapper:
  * - SearchAlicious returns PARTIAL data (optimized for search performance)
  * - Field names differ (nutrition_grades vs nutrition_grade)
- * - Brands is an array - take first element via getBrand()
- * - No comprehensive nutrition data - use OFF v2 API for product details
+ * - No nutrition data - use OFF v2 API for product details
  * - Has ES-specific fields (completeness, _score)
  *
- * CATEGORY STRATEGY:
- * Searchalicious provides agribalyse.name_en AND name_fr simultaneously inside
- * ecoscore_data.agribalyse. Both languages are stored at mapping time:
- * - Primary language → product.categoriesText (via setCategoriesText)
- * - Other language   → product.translations[lang].categories
- * This eliminates the need for a second API call to get the other language's category.
+ * SAME NAMES AND BRANDS AS THE PRODUCT API (Romain, 2026-12-01): the name goes
+ * through OffProductNames.pick() with the same fields (names, generic names,
+ * first brand), the brands through OffBrands (taxonomy ids here, text there),
+ * so a card and the detail screen show the same title and brand.
  *
- * If agribalyse data is absent (product has no Green-Score), we fall back to
- * categories_tags[last], cleaned from its "en:" prefix.
- *
- * CATEGORY HIERARCHY:
- * categories_tags from Searchalicious is a stale snapshot - a subset of what
- * OFF v2 categories_hierarchy returns. We store it as the hierarchy for now, but
- * the full hierarchy is only available from the OFF v2 detail call.
- *
- * @version 3.0 - Bilingual category mapping via Agribalyse nested DTO
+ * CATEGORY (search-a-licious 2.0): the agribalyse names (EN and FR) are no
+ * longer indexed. Until the reference data gives Ciqual names (OFF category ->
+ * Ciqual code -> Ciqual 2025 name), the card's category is the most specific
+ * English category id, shown in English only; in French there is none (an
+ * English line under a French card would read as a mistake). The detail call
+ * and the stored product bring the full category.
  */
 public class SearchAliciousMapper {
 
@@ -100,10 +94,10 @@ public class SearchAliciousMapper {
             return null;
         }
 
-        // Validate minimum data quality
-        String productName = hit.getLocalizedProductName(language);
-        if (productName == null || productName.trim().isEmpty()) {
-            Log.w(TAG, "Skipping product " + hit.getCode() + ": no product name");
+        // Same name chain as the product API; nothing at all (no name, no
+        // generic name, no brand): not shown.
+        if (nameOf(hit, language) == null) {
+            Log.w(TAG, "Skipping product " + hit.getCode() + ": no name and no brand");
             return null;
         }
 
@@ -136,32 +130,45 @@ public class SearchAliciousMapper {
     private static void mapProductInfo(FoodProduct product, SearchAliciousHit hit, String language) {
         product.setCurrentLanguage(language);
 
-        // Product name in requested language
-        String name = hit.getLocalizedProductName(language);
-        if (name != null && !name.trim().isEmpty()) {
+        // Product name in the requested language (OffProductNames order)
+        String name = nameOf(hit, language);
+        if (name != null) {
             product.setName(name, language);
         }
 
-        // Store the other language's name in translations if available.
-        // Searchalicious provides both product_name_en and product_name_fr.
-        // We use setName(name, lang) which correctly routes non-primary languages
-        // into the translations map via FoodProduct's internal translation logic.
+        // The other app language's name, when the hit has one of its own
+        // (not the shared fallbacks): setName(name, lang) routes it into the
+        // translations map.
         String otherLang = "en".equals(language) ? "fr" : "en";
-        String otherName = hit.getLocalizedProductName(otherLang);
+        String otherName = "en".equals(otherLang) ? hit.getProductNameEn() : hit.getProductNameFr();
         if (otherName != null && !otherName.trim().isEmpty()) {
-            product.setName(otherName, otherLang);
+            product.setName(otherName.trim(), otherLang);
         }
 
-        // Brand (language-independent - take first from brands array)
-        String brand = hit.getBrand();
-        if (brand != null && !brand.trim().isEmpty()) {
-            product.setBrand(brand, language);
+        // Brands: taxonomy ids made display names, stored like the product
+        // API's text ("Nestle, Ferrero") so titles and brand lines read the same.
+        String brands = brandsOf(hit);
+        if (brands != null) {
+            product.setBrand(brands, language);
         }
 
         // Quantity (language-independent)
         if (hit.getQuantity() != null && !hit.getQuantity().trim().isEmpty()) {
             product.setQuantity(hit.getQuantity());
         }
+    }
+
+    /** The hit's brands as one display text ("Nestle, Ferrero"), or null. */
+    private static String brandsOf(SearchAliciousHit hit) {
+        return OffBrands.join(OffBrands.fromTags(hit.getBrands()));
+    }
+
+    /** Name to show, in the same order as the product API (OffProductNames.pick()). */
+    private static String nameOf(SearchAliciousHit hit, String language) {
+        return OffProductNames.pick(language,
+                hit.getProductNameEn(), hit.getProductNameFr(), hit.getProductName(),
+                hit.getGenericNameEn(), hit.getGenericNameFr(), hit.getGenericName(),
+                brandsOf(hit));
     }
 
     /**
@@ -198,7 +205,8 @@ public class SearchAliciousMapper {
      *
      * Searchalicious field names differ from OFF v2:
      * - "nutrition_grades" (plural) here vs "nutrition_grade" (singular) in OFF v2
-     * - Both use lowercase letters (a-e / a-f)
+     * - "environmental_score_grade" here vs "ecoscore_grade" in OFF v2
+     * - Both use lowercase letters (a-e / a-f); "unknown" is skipped
      */
     private static void mapQualityScores(FoodProduct product, SearchAliciousHit hit) {
         // Nutri-Score: normalize to uppercase (A-E)
@@ -209,9 +217,10 @@ public class SearchAliciousMapper {
             }
         }
 
-        // EcoScore: normalize to uppercase (A-F)
-        if (hit.getEcoscoreGrade() != null && !hit.getEcoscoreGrade().trim().isEmpty()) {
-            String ecoScore = hit.getEcoscoreGrade().trim();
+        // Green-Score (EcoScore): normalize to uppercase (A-F)
+        String grade = hit.getEnvironmentalScoreGrade();
+        if (grade != null && !grade.trim().isEmpty()) {
+            String ecoScore = grade.trim();
             if (ecoScore.length() == 1) {
                 product.setEcoScore(ecoScore.toUpperCase());
             }
@@ -224,60 +233,17 @@ public class SearchAliciousMapper {
     }
 
     /**
-     * Map category with bilingual population and hierarchy storage.
+     * Category and hierarchy from the category taxonomy ids.
      *
-     * STRATEGY:
-     * When agribalyse data is present (most products with a Green-Score):
-     *   - Store name_en as EN category text
-     *   - Store name_fr as FR category text
-     *   Both are populated in a single pass since Searchalicious returns both together.
-     *
-     * When agribalyse data is absent (product has no Green-Score, ~20% of OFF):
-     *   - Fall back to categories_tags[last], cleaned from "en:" prefix
-     *   - Only English is available from the tag (no bilingual fallback)
-     *
-     * HIERARCHY:
-     * categories_tags is stored as the category hierarchy. Note: this is a stale
-     * snapshot - the full hierarchy is only available from the OFF v2 detail call.
-     * category_hierarchy is populated but NOTE: it is not persisted to the DB yet
-     * (Phase 2 will add the column).
-     *
-     * BUG FIX (vs previous version): Previously, categoryList was set from agribalyse
-     * then immediately overwritten by categories_tags. Now agribalyse is used for
-     * categoriesText (display), and categories_tags populates the hierarchy separately.
+     * Display: the most specific genuinely English id, cleaned ("en:instant-
+     * chicory" gives "Instant chicory"), stored for English only. French cards
+     * get none until the reference data maps categories to Ciqual names (the
+     * agribalyse names EN / FR were dropped by search-a-licious 2.0).
+     * Hierarchy: the ids as given, broadest first.
      */
     private static void mapCategory(FoodProduct product, SearchAliciousHit hit, String language) {
-
-        if (hit.hasAgribalyseData()) {
-            // === AGRIBALYSE PATH: bilingual, standardized ===
-            // Get the name for the primary (requested) language
-            String primaryCategory = hit.getLocalizedAgribalyseName(language);
-            if (primaryCategory != null && !primaryCategory.trim().isEmpty()) {
-                product.setCategoriesText(primaryCategory, language);
-            }
-
-            // Store the other language directly via setCategoriesText - it routes into
-            // translations map automatically when lang != primary language.
-            String otherLang = "en".equals(language) ? "fr" : "en";
-            String otherCategory = hit.getLocalizedAgribalyseName(otherLang);
-            if (otherCategory != null && !otherCategory.trim().isEmpty()) {
-                product.setCategoriesText(otherCategory, otherLang);
-            }
-
-            // Also store the agribalyse code for future taxonomy linking (Phase 2)
-            // For now, this is just logged; the DB column doesn't exist yet
-            String agriCode = hit.getAgribalyseCode();
-            if (agriCode != null) {
-                Log.d(TAG, "Agribalyse code for " + hit.getCode() + ": " + agriCode);
-            }
-
-        } else {
-            // === FALLBACK PATH: most specific real-English tag from categories_tags ===
-            // categories_tags[last] is NOT safe - OFF allows French contributors to
-            // enter French words via the English interface, producing tags like
-            // "en:petales-de-ble-chocolates" that have "en:" prefix but French content.
-            // We walk backwards from the last tag to find the last genuinely English one.
-            String bestTag = getMostSpecificEnglishTag(hit.getCategoriesTags());
+        if ("en".equals(language)) {
+            String bestTag = getMostSpecificEnglishTag(hit.getCategories());
             if (bestTag != null) {
                 String cleaned = cleanCategoryTag(bestTag);
                 if (!cleaned.isEmpty()) {
@@ -286,11 +252,8 @@ public class SearchAliciousMapper {
             }
         }
 
-        // Store categories_tags as the hierarchy (independent of display category).
-        // This gives us the taxonomy breadcrumb even when not displayed.
-        // BUG FIX: separate from categoriesText - do not overwrite the display category.
-        if (hit.getCategoriesTags() != null && !hit.getCategoriesTags().isEmpty()) {
-            product.setCategoryHierarchy(hit.getCategoriesTags());
+        if (hit.getCategories() != null && !hit.getCategories().isEmpty()) {
+            product.setCategoryHierarchy(hit.getCategories());
         }
     }
 
@@ -408,35 +371,5 @@ public class SearchAliciousMapper {
         }
 
         return true;
-    }
-
-    // ========== VALIDATION ==========
-
-    /**
-     * Check if a SearchAliciousHit has sufficient data for mapping.
-     * Requires: barcode, product name (any language), completeness >= 0.5.
-     */
-    public static boolean isValidHit(SearchAliciousHit hit) {
-        if (hit == null) return false;
-        if (hit.getCode() == null || hit.getCode().trim().isEmpty()) return false;
-        if (hit.getLocalizedProductName("en") == null) return false;
-        return hit.isPertinent();
-    }
-
-    /**
-     * Filter a list of hits to only include valid, pertinent ones.
-     *
-     * @param hits List of SearchAlicious hits to filter
-     * @return Filtered list of valid hits
-     */
-    public static List<SearchAliciousHit> filterValidHits(List<SearchAliciousHit> hits) {
-        List<SearchAliciousHit> valid = new ArrayList<>();
-        if (hits == null) return valid;
-        for (SearchAliciousHit hit : hits) {
-            if (isValidHit(hit)) {
-                valid.add(hit);
-            }
-        }
-        return valid;
     }
 }

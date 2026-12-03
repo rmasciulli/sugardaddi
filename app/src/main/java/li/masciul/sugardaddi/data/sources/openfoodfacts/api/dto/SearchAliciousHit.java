@@ -5,38 +5,27 @@ import com.google.gson.annotations.SerializedName;
 import java.util.List;
 
 /**
- * SearchAliciousHit - Individual product result from search-a-licious API
+ * SearchAliciousHit - one product of a search-a-licious /search response.
  *
- * ELASTICSEARCH DOCUMENT STRUCTURE:
- * Each hit represents a product document from the OpenFoodFacts Elasticsearch index.
- * Fields are dynamic and may not always be present, depending on:
- * - Product data completeness
- * - Fields requested in query
- * - Language availability
+ * Fields follow search-a-licious 2.0 (released 2026-11-24) and its Open Food
+ * Facts index configuration (data/config/openfoodfacts.yml in the
+ * search-a-licious repository). Only the requested fields are present
+ * (SearchAliciousConstants), and a field the product does not have is
+ * absent, or an empty string for names.
  *
- * FIELD NAMING CONVENTIONS:
- * - Language-specific fields: product_name_en, product_name_fr
- * - Arrays: brands[], categories_tags[]
- * - Scores: nutrition_grades (plural), ecoscore_grade
- * - Nested objects: ecoscore_data → agribalyse (proper Gson nested DTOs)
+ * WHAT CHANGED WITH 2.0 (checked on live responses, 2026-12-02):
+ * - "brands" holds the brand taxonomy ids (from brands_tags), not the names:
+ *   ["xx:nestle"], sometimes a raw text behind the prefix
+ *   ["xx:FERRERO FRANCE COMMERCIALE"]. Read them with OffBrands.fromTags().
+ * - "categories_tags" is now "categories" (same taxonomy ids, "en:...").
+ * - "ecoscore_grade" is now "environmental_score_grade" (Green-Score).
+ * - "ecoscore_data" (and the agribalyse category names in it) is no longer
+ *   indexed.
+ * - "nutriments" is declared in the configuration but comes back for no
+ *   product (Ricoré, Nutella tried): not requested.
  *
- * LANGUAGE FALLBACK STRATEGY:
- * For localized fields (product_name, category):
- * 1. Try language-specific field (e.g., product_name_en)
- * 2. Fall back to default field (product_name)
- * 3. Fall back to secondary language (product_name_fr)
- *
- * CATEGORY STRATEGY:
- * Priority: ecoscore_data.agribalyse.name_xx → categories_tags[last cleaned]
- * Agribalyse names are preferred because:
- * - Present in both languages (name_en + name_fr always together)
- * - Consistent between Searchalicious and OFF v2 API
- * - Official ADEME/ANSES reference, stable numeric code
- * - Searchalicious categories_tags is a stale snapshot (subset of OFF v2 hierarchy)
- *
- * IMPORTANT: agribalyse.code is a String in the JSON ("24036"), not an integer.
- *
- * @version 3.0 - Proper nested ecoscore_data deserialization
+ * Names: product_name (main language), product_name_en / _fr, and the generic
+ * names, read in the same order as the product API (OffProductNames.pick()).
  */
 public class SearchAliciousHit {
 
@@ -46,66 +35,49 @@ public class SearchAliciousHit {
     @SerializedName("code")
     private String code;
 
-    // ========== PRODUCT NAMES ==========
+    // ========== NAMES ==========
 
-    /** Default product name (language-neutral or main language) */
+    /** Product name in the product's main language ("" when nobody filled it) */
     @SerializedName("product_name")
     @Nullable
     private String productName;
 
-    /** Product name in English */
     @SerializedName("product_name_en")
     @Nullable
     private String productNameEn;
 
-    /** Product name in French */
     @SerializedName("product_name_fr")
     @Nullable
     private String productNameFr;
 
-    /** Product name in Spanish */
-    @SerializedName("product_name_es")
+    /** Generic name ("Chicorée et café solubles"), main language */
+    @SerializedName("generic_name")
     @Nullable
-    private String productNameEs;
+    private String genericName;
 
-    /** Product name in German */
-    @SerializedName("product_name_de")
+    @SerializedName("generic_name_en")
     @Nullable
-    private String productNameDe;
+    private String genericNameEn;
 
-    // ========== BRAND ==========
+    @SerializedName("generic_name_fr")
+    @Nullable
+    private String genericNameFr;
 
-    /**
-     * Brand names array - use brands[0] for display.
-     * Use getBrand() helper instead of direct access.
-     */
+    // ========== BRANDS AND CATEGORIES ==========
+
+    /** Brand taxonomy ids: ["xx:nestle"]. See OffBrands.fromTags(). */
     @SerializedName("brands")
     @Nullable
     private List<String> brands;
 
-    // ========== CATEGORIES ==========
-
     /**
-     * Category tags (stale Elasticsearch snapshot of OFF taxonomy).
-     * NOTE: This array is a subset of OFF v2's categories_hierarchy.
-     * The last element is the most specific category available in this snapshot,
-     * but may be less specific than what OFF v2 returns for the same product.
-     * Prefer agribalyse names when available.
-     * Format: ["en:snacks", "en:sweet-snacks", "en:biscuits-and-cakes", ...]
+     * Category taxonomy ids, broadest first: ["en:beverages", ...,
+     * "en:instant-mix-of-chicory-and-coffee-powder"]. "categories_tags" before
+     * search-a-licious 2.0.
      */
-    @SerializedName("categories_tags")
+    @SerializedName("categories")
     @Nullable
-    private List<String> categoriesTags;
-
-    /**
-     * EcoScore data including Agribalyse category information.
-     * This is a nested JSON object: ecoscore_data → agribalyse → name_en/name_fr/code
-     * Populated when the product has been assigned an EcoScore/Green-Score.
-     * Use getAgribalyseNameEn(), getAgribalyseNameFr(), getAgribalyseCode() helpers.
-     */
-    @SerializedName("ecoscore_data")
-    @Nullable
-    private EcoScoreData ecoScoreData;
+    private List<String> categories;
 
     // ========== IMAGES ==========
 
@@ -119,10 +91,7 @@ public class SearchAliciousHit {
     @Nullable
     private String imageFrontUrl;
 
-    /**
-     * Small front image URL - recommended for list views.
-     * Optimized thumbnail, fastest to load.
-     */
+    /** Small front image URL - recommended for list views. */
     @SerializedName("image_front_small_url")
     @Nullable
     private String imageFrontSmallUrl;
@@ -135,222 +104,66 @@ public class SearchAliciousHit {
     // ========== SCORES ==========
 
     /**
-     * Nutri-Score grade: a, b, c, d, e (lowercase).
-     * Note: field is "nutrition_grades" (plural) in Searchalicious,
-     * unlike OFF v2 which uses "nutrition_grade" (singular).
+     * Nutri-Score grade: a, b, c, d, e (lowercase). "nutrition_grades" (plural)
+     * here, "nutrition_grade" in the product API.
      */
     @SerializedName("nutrition_grades")
     @Nullable
     private String nutritionGrades;
 
     /**
-     * EcoScore/Green-Score grade: a, b, c, d, e (lowercase).
-     * Environmental impact score - a = minimal impact.
+     * Green-Score (formerly Eco-Score) grade: a+ to f, or "unknown".
+     * "ecoscore_grade" before search-a-licious 2.0; the product API still
+     * calls it ecoscore_grade.
      */
-    @SerializedName("ecoscore_grade")
+    @SerializedName("environmental_score_grade")
     @Nullable
-    private String ecoscoreGrade;
+    private String environmentalScoreGrade;
 
-    /**
-     * NOVA group: 1, 2, 3, or 4.
-     * Food processing classification - 4 = ultra-processed.
-     */
+    /** NOVA group: 1, 2, 3, or 4 (4 = ultra-processed). */
     @SerializedName("nova_group")
     @Nullable
     private Integer novaGroup;
 
     // ========== METADATA ==========
 
-    /**
-     * Product quantity string.
-     * Format: "100 g", "1 L", "250 ml", "225 g"
-     */
+    /** Package quantity as written: "400 g", "1 L". Not a serving size. */
     @SerializedName("quantity")
     @Nullable
     private String quantity;
 
-    /**
-     * Data completeness score (0.0 to 1.0).
-     * Indicates how much product data is filled in OFF.
-     * Use for quality filtering: >= 0.5 is usable, >= 0.8 is good.
-     */
+    /** Data completeness score (0.0 to 1.0). */
     @SerializedName("completeness")
     @Nullable
     private Double completeness;
 
-    /**
-     * Elasticsearch relevance score for this search query.
-     * Higher = more relevant. Used internally by Elasticsearch ranking.
-     */
+    /** Elasticsearch relevance score for this search query. */
     @SerializedName("_score")
     @Nullable
     private Double score;
-
-    // ========== NESTED DTOs ==========
-
-    /**
-     * EcoScoreData - maps the ecoscore_data JSON object.
-     *
-     * The full ecoscore_data object contains adjustments, packaging scores,
-     * per-country grades, etc. We only map what we need: the agribalyse block.
-     * Gson's strict=false equivalent: unknown fields are silently ignored.
-     */
-    public static class EcoScoreData {
-
-        /**
-         * Agribalyse data block - the cross-source category bridge.
-         * Present when the product has been matched to an Agribalyse/Ciqual food entry.
-         * Contains bilingual names (EN + FR) and the numeric Agribalyse code.
-         */
-        @SerializedName("agribalyse")
-        @Nullable
-        private AgribalyseData agribalyse;
-
-        @Nullable
-        public AgribalyseData getAgribalyse() {
-            return agribalyse;
-        }
-
-        public void setAgribalyse(AgribalyseData agribalyse) {
-            this.agribalyse = agribalyse;
-        }
-    }
-
-    /**
-     * AgribalyseData - maps the ecoscore_data.agribalyse JSON object.
-     *
-     * Agribalyse is the French LCA (Life Cycle Assessment) database published
-     * by ADEME/ANSES. It's built on Ciqual food data, so:
-     * - agribalyse.code == ciqual_food_code for exact matches
-     * - agribalyse.agribalyse_proxy_food_code == ciqual code for proxy matches
-     *
-     * The code is stored as a String in the JSON ("24036"), not an integer.
-     * name_en and name_fr are always present together when the block exists.
-     */
-    public static class AgribalyseData {
-
-        /**
-         * Agribalyse/Ciqual numeric code as String (e.g. "24036").
-         * This is the unified taxonomy key linking OFF products to Ciqual entries.
-         * Use as the cross-source category ID for comparison purposes.
-         */
-        @SerializedName("code")
-        @Nullable
-        private String code;
-
-        /**
-         * Agribalyse category name in English.
-         * Example: "Biscuit (cookie), with chocolate, prepacked"
-         * More precise than categories_tags - official ANSES label.
-         */
-        @SerializedName("name_en")
-        @Nullable
-        private String nameEn;
-
-        /**
-         * Agribalyse category name in French.
-         * Example: "Biscuit sec chocolaté, préemballé"
-         * Always present alongside name_en when agribalyse block exists.
-         */
-        @SerializedName("name_fr")
-        @Nullable
-        private String nameFr;
-
-        /**
-         * Agribalyse proxy food code (String).
-         * Present when the product was matched to an approximate Agribalyse entry
-         * (proxy match) rather than an exact food entry.
-         * May equal code when the proxy is the same as the matched entry.
-         */
-        @SerializedName("agribalyse_proxy_food_code")
-        @Nullable
-        private String agribalyseProxyFoodCode;
-
-        // Getters
-        @Nullable public String getCode() { return code; }
-        @Nullable public String getNameEn() { return nameEn; }
-        @Nullable public String getNameFr() { return nameFr; }
-        @Nullable public String getAgribalyseProxyFoodCode() { return agribalyseProxyFoodCode; }
-
-        // Setters
-        public void setCode(String code) { this.code = code; }
-        public void setNameEn(String nameEn) { this.nameEn = nameEn; }
-        public void setNameFr(String nameFr) { this.nameFr = nameFr; }
-        public void setAgribalyseProxyFoodCode(String code) { this.agribalyseProxyFoodCode = code; }
-    }
 
     // ========== CONSTRUCTORS ==========
 
     /** Default constructor required by Gson */
     public SearchAliciousHit() {}
 
-    // ========== AGRIBALYSE CONVENIENCE ACCESSORS ==========
-    // These delegate through the nested DTOs so callers don't need to
-    // chain null checks on ecoScoreData → agribalyse → field.
-
-    /**
-     * Get Agribalyse category name in English, or null if not available.
-     * Convenience accessor - handles null chain internally.
-     */
-    @Nullable
-    public String getAgribalyseNameEn() {
-        if (ecoScoreData == null) return null;
-        AgribalyseData agri = ecoScoreData.getAgribalyse();
-        if (agri == null) return null;
-        return agri.getNameEn();
-    }
-
-    /**
-     * Get Agribalyse category name in French, or null if not available.
-     * Convenience accessor - handles null chain internally.
-     */
-    @Nullable
-    public String getAgribalyseNameFr() {
-        if (ecoScoreData == null) return null;
-        AgribalyseData agri = ecoScoreData.getAgribalyse();
-        if (agri == null) return null;
-        return agri.getNameFr();
-    }
-
-    /**
-     * Get Agribalyse/Ciqual numeric code as String (e.g. "24036"), or null.
-     * This is the cross-source taxonomy key - same code in Ciqual and Agribalyse
-     * for exact food matches. Use for CategoryComparison and CategoryStats.
-     */
-    @Nullable
-    public String getAgribalyseCode() {
-        if (ecoScoreData == null) return null;
-        AgribalyseData agri = ecoScoreData.getAgribalyse();
-        if (agri == null) return null;
-        return agri.getCode();
-    }
-
-    /**
-     * Check whether this hit has Agribalyse category data.
-     * When true, getAgribalyseNameEn() and getAgribalyseNameFr() are non-null.
-     */
-    public boolean hasAgribalyseData() {
-        return getAgribalyseNameEn() != null || getAgribalyseNameFr() != null;
-    }
-
     // ========== GETTERS ==========
 
     public String getCode() { return code; }
-
     @Nullable public String getProductName() { return productName; }
     @Nullable public String getProductNameEn() { return productNameEn; }
     @Nullable public String getProductNameFr() { return productNameFr; }
-    @Nullable public String getProductNameEs() { return productNameEs; }
-    @Nullable public String getProductNameDe() { return productNameDe; }
+    @Nullable public String getGenericName() { return genericName; }
+    @Nullable public String getGenericNameEn() { return genericNameEn; }
+    @Nullable public String getGenericNameFr() { return genericNameFr; }
     @Nullable public List<String> getBrands() { return brands; }
-    @Nullable public List<String> getCategoriesTags() { return categoriesTags; }
-    @Nullable public EcoScoreData getEcoScoreData() { return ecoScoreData; }
+    @Nullable public List<String> getCategories() { return categories; }
     @Nullable public String getImageUrl() { return imageUrl; }
     @Nullable public String getImageFrontUrl() { return imageFrontUrl; }
     @Nullable public String getImageFrontSmallUrl() { return imageFrontSmallUrl; }
     @Nullable public String getImageSmallUrl() { return imageSmallUrl; }
     @Nullable public String getNutritionGrades() { return nutritionGrades; }
-    @Nullable public String getEcoscoreGrade() { return ecoscoreGrade; }
+    @Nullable public String getEnvironmentalScoreGrade() { return environmentalScoreGrade; }
     @Nullable public Integer getNovaGroup() { return novaGroup; }
     @Nullable public String getQuantity() { return quantity; }
     @Nullable public Double getCompleteness() { return completeness; }
@@ -362,171 +175,29 @@ public class SearchAliciousHit {
     public void setProductName(String productName) { this.productName = productName; }
     public void setProductNameEn(String productNameEn) { this.productNameEn = productNameEn; }
     public void setProductNameFr(String productNameFr) { this.productNameFr = productNameFr; }
-    public void setProductNameEs(String productNameEs) { this.productNameEs = productNameEs; }
-    public void setProductNameDe(String productNameDe) { this.productNameDe = productNameDe; }
+    public void setGenericName(String genericName) { this.genericName = genericName; }
+    public void setGenericNameEn(String genericNameEn) { this.genericNameEn = genericNameEn; }
+    public void setGenericNameFr(String genericNameFr) { this.genericNameFr = genericNameFr; }
     public void setBrands(List<String> brands) { this.brands = brands; }
-    public void setCategoriesTags(List<String> categoriesTags) { this.categoriesTags = categoriesTags; }
-    public void setEcoScoreData(EcoScoreData ecoScoreData) { this.ecoScoreData = ecoScoreData; }
+    public void setCategories(List<String> categories) { this.categories = categories; }
     public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
     public void setImageFrontUrl(String imageFrontUrl) { this.imageFrontUrl = imageFrontUrl; }
     public void setImageFrontSmallUrl(String imageFrontSmallUrl) { this.imageFrontSmallUrl = imageFrontSmallUrl; }
     public void setImageSmallUrl(String imageSmallUrl) { this.imageSmallUrl = imageSmallUrl; }
     public void setNutritionGrades(String nutritionGrades) { this.nutritionGrades = nutritionGrades; }
-    public void setEcoscoreGrade(String ecoscoreGrade) { this.ecoscoreGrade = ecoscoreGrade; }
+    public void setEnvironmentalScoreGrade(String grade) { this.environmentalScoreGrade = grade; }
     public void setNovaGroup(Integer novaGroup) { this.novaGroup = novaGroup; }
     public void setQuantity(String quantity) { this.quantity = quantity; }
     public void setCompleteness(Double completeness) { this.completeness = completeness; }
     public void setScore(Double score) { this.score = score; }
-
-    // ========== HELPER METHODS ==========
-
-    /**
-     * Get localized product name with fallback strategy.
-     *
-     * Priority:
-     * 1. Language-specific field (product_name_en / product_name_fr / etc.)
-     * 2. Default product_name field
-     * 3. English name (most common in OFF)
-     * 4. French name (high data coverage in OFF)
-     *
-     * @param language Preferred language code ("en", "fr", "es", "de")
-     * @return Product name in best available language, or null
-     */
-    @Nullable
-    public String getLocalizedProductName(String language) {
-        // OFF returns "" for names nobody filled in (product_name of Dutch-language
-        // records, for instance): an empty name counts as missing.
-        if (language != null) {
-            switch (language.toLowerCase()) {
-                case "en":
-                    if (hasText(productNameEn)) return productNameEn;
-                    break;
-                case "fr":
-                    if (hasText(productNameFr)) return productNameFr;
-                    break;
-                case "es":
-                    if (hasText(productNameEs)) return productNameEs;
-                    break;
-                case "de":
-                    if (hasText(productNameDe)) return productNameDe;
-                    break;
-            }
-        }
-
-        // Fallback chain
-        if (hasText(productName)) return productName;
-        if (hasText(productNameEn)) return productNameEn;
-        if (hasText(productNameFr)) return productNameFr;
-        return null;
-    }
-
-    private static boolean hasText(String value) {
-        return value != null && !value.trim().isEmpty();
-    }
-
-    /**
-     * Get Agribalyse category name for the requested language, with cross-language fallback.
-     *
-     * When agribalyse data is present, both name_en and name_fr are always available.
-     * This method handles the case where a language is requested but only the other is present.
-     *
-     * @param language Preferred language code ("en", "fr")
-     * @return Agribalyse name in best available language, or null if no agribalyse data
-     */
-    @Nullable
-    public String getLocalizedAgribalyseName(String language) {
-        String nameEn = getAgribalyseNameEn();
-        String nameFr = getAgribalyseNameFr();
-
-        if (language != null) {
-            switch (language.toLowerCase()) {
-                case "en":
-                    if (nameEn != null) return nameEn;
-                    return nameFr; // cross-language fallback
-                case "fr":
-                    if (nameFr != null) return nameFr;
-                    return nameEn; // cross-language fallback
-            }
-        }
-
-        // Default: prefer EN
-        return nameEn != null ? nameEn : nameFr;
-    }
-
-    /**
-     * Get display category for this product in the requested language.
-     *
-     * Priority:
-     * 1. Agribalyse name - standardized, bilingual, consistent across APIs
-     * 2. Last categories_tags entry - raw taxonomy tag (may be stale/noisy)
-     *
-     * The returned string from categories_tags may still contain the "en:" prefix -
-     * callers should clean it with cleanCategoryTag() if displaying to users.
-     *
-     * @param language Preferred language code ("en", "fr")
-     * @return Category display string, or null if none available
-     */
-    @Nullable
-    public String getCategory(String language) {
-        // Agribalyse is preferred: standardized, bilingual, stable
-        String agribalyseName = getLocalizedAgribalyseName(language);
-        if (agribalyseName != null && !agribalyseName.trim().isEmpty()) {
-            return agribalyseName;
-        }
-
-        // Fallback: last (most specific) categories_tags entry
-        if (categoriesTags != null && !categoriesTags.isEmpty()) {
-            return categoriesTags.get(categoriesTags.size() - 1);
-        }
-
-        return null;
-    }
-
-    /**
-     * Get first brand name, or null if no brands.
-     */
-    @Nullable
-    public String getBrand() {
-        if (brands != null && !brands.isEmpty()) {
-            return brands.get(0);
-        }
-        return null;
-    }
-
-    /**
-     * Check if product has sufficient data quality for display.
-     * Requires: barcode, product name, completeness >= 0.5.
-     */
-    public boolean isPertinent() {
-        return code != null
-                && !code.trim().isEmpty()
-                && getLocalizedProductName("en") != null
-                && completeness != null
-                && completeness >= 0.5;
-    }
-
-    /**
-     * Get quality level based on completeness score.
-     * @return "poor", "fair", "good", "excellent", or "unknown"
-     */
-    public String getQualityLevel() {
-        if (completeness == null) return "unknown";
-        if (completeness >= 0.9) return "excellent";
-        if (completeness >= 0.7) return "good";
-        if (completeness >= 0.5) return "fair";
-        return "poor";
-    }
 
     // ========== OBJECT METHODS ==========
 
     @Override
     public String toString() {
         return String.format(
-                "SearchAliciousHit{code='%s', name='%s', brand='%s', agribalyse='%s', completeness=%.2f}",
-                code,
-                getLocalizedProductName("en"),
-                getBrand(),
-                getAgribalyseNameEn() != null ? getAgribalyseNameEn() : "none",
+                "SearchAliciousHit{code='%s', name='%s', brands=%s, completeness=%.2f}",
+                code, productName, brands,
                 completeness != null ? completeness : 0.0);
     }
 }

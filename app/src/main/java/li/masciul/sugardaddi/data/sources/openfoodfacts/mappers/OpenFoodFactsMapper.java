@@ -156,9 +156,11 @@ public class OpenFoodFactsMapper {
             product.setGenericName(genericName, language);
         }
 
-        // Map brand (language-independent)
-        if (offProduct.getBrands() != null && !offProduct.getBrands().trim().isEmpty()) {
-            product.setBrand(offProduct.getBrands(), language);
+        // Brands, cleaned the same way as on search results (OffBrands):
+        // trademark signs, "unknown" and duplicates removed, order kept.
+        String brands = OffBrands.join(OffBrands.fromText(offProduct.getBrands()));
+        if (brands != null) {
+            product.setBrand(brands, language);
         }
 
         // Never set anywhere in this mapper until now - every other source
@@ -202,7 +204,7 @@ public class OpenFoodFactsMapper {
                 offProduct.getProductName(),
                 offProduct.getGenericNameEn(), offProduct.getGenericNameFr(),
                 offProduct.getGenericName(),
-                offProduct.getBrands());
+                OffBrands.join(OffBrands.fromText(offProduct.getBrands())));
     }
 
     /**

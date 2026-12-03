@@ -1343,7 +1343,12 @@ public class FoodProduct implements Nutritional, Searchable, Categorizable, Alle
      * WHAT IS NEVER CHANGED:
      * - dataSource: attribution must match what was originally shown to the user
      * - barcode, originalId, sourceIdentifier: identity fields are immutable
-     * - name, brand: if already set, the search result name is kept (it's fine)
+     * - name: if already set, the search result name is kept (same chain,
+     *   OffProductNames)
+     *
+     * BRAND: the richer record's brand wins when it has one. Search-a-licious
+     * 2.0 only gives brand taxonomy ids ("xx:nestle", shown "Nestle"); the
+     * stored product has the brand as written ("Nestlé").
      *
      * @param richer A more complete version of the same product, typically from DB cache
      */
@@ -1375,6 +1380,12 @@ public class FoodProduct implements Nutritional, Searchable, Categorizable, Alle
             if (isEnrichable(thisCategoryFr, richerCategoryFr)) {
                 this.setCategoriesText(richerCategoryFr, "fr");
             }
+        }
+
+        // --- Brand ---
+        String richerBrand = richer.getBrand(this.currentLanguage);
+        if (isEnrichable(this.brand, richerBrand)) {
+            this.setBrand(richerBrand, this.currentLanguage);
         }
 
         // --- Quality scores ---
