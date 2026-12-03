@@ -8,15 +8,17 @@
     provides the section title and the margins.
 
     STRUCTURE:
-      SwipePagerView (one page visible, swiped with the finger)
+      preparedNote (only for prepared values: the amounts are of the prepared
+                    product, on every page; at the top, like the caption above
+                    the nutrition table's column titles)
+      SwipePagerView (one page visible, swiped with the finger); every page
+      starts with its title and a 1dp line under it, like the table header
         page 1 - "Number of servings": typical serving size, servings with - / +
         page 2 - "Portion size": typical serving size, quantity typed on the
                  numpad with the item's unit shown right after it
         page 3 - "Measurements & quantity": the preferred unit, g | ml, one tap
                  switches; locked on the used unit, with a line saying why,
                  when the item can only be shown in one unit (no density)
-      preparedNote (only for prepared values: the amounts are of the prepared
-                    product, on every page)
       PagerDotsView (one tappable dot per page)
 
     Pages carry their own 12dp side padding, so while swiping their content
@@ -48,6 +50,23 @@
     tools:parentTag="android.widget.LinearLayout"
     tools:orientation="vertical">
 
+    <!-- Prepared values only: every amount in the box is an amount of the
+         prepared product (QuantityInputView.setPrepared). Outside the pager so
+         it shows on every page; on top, like the caption above the nutrition
+         table's column titles (NutritionLabelManager.addPreparedCaption). -->
+    <TextView
+        android:id="@+id/preparedNote"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="10dp"
+        android:text="@string/quantity_prepared_note"
+        android:textAppearance="@style/TextAppearance.SugarDaddi.Nutrition.Note"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        android:visibility="gone"
+        tools:visibility="visible" />
+
     <li.masciul.sugardaddi.ui.components.SwipePagerView
         android:id="@+id/quantityPager"
         android:layout_width="match_parent"
@@ -68,6 +87,14 @@
                 android:text="@string/quantity_page_servings"
                 android:textAppearance="@style/TextAppearance.SugarDaddi.Nutrition.Title"
                 android:textColor="?attr/colorOnSurface" />
+
+            <!-- Line under the page title, like the one under the nutrition
+                 table's column titles (nutrition_label_header.xml) -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="6dp"
+                android:background="?attr/colorOnSurface" />
 
             <!-- Typical serving: the pencil button edits it (QuantityInputView
                  reports the tap, the screen opens TypicalServingDialog). The
@@ -202,6 +229,14 @@
                 android:text="@string/quantity_page_portion"
                 android:textAppearance="@style/TextAppearance.SugarDaddi.Nutrition.Title"
                 android:textColor="?attr/colorOnSurface" />
+
+            <!-- Line under the page title, like the one under the nutrition
+                 table's column titles (nutrition_label_header.xml) -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="6dp"
+                android:background="?attr/colorOnSurface" />
 
             <!-- Typical serving: the pencil button edits it (QuantityInputView
                  reports the tap, the screen opens TypicalServingDialog). The
@@ -355,6 +390,14 @@
                 android:textAppearance="@style/TextAppearance.SugarDaddi.Nutrition.Title"
                 android:textColor="?attr/colorOnSurface" />
 
+            <!-- Line under the page title, like the one under the nutrition
+                 table's column titles (nutrition_label_header.xml) -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="6dp"
+                android:background="?attr/colorOnSurface" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -427,22 +470,6 @@
         </LinearLayout>
 
     </li.masciul.sugardaddi.ui.components.SwipePagerView>
-
-    <!-- Prepared values only: every amount in the box is an amount of the
-         prepared product (QuantityInputView.setPrepared). Outside the pager so
-         it shows on every page. -->
-    <TextView
-        android:id="@+id/preparedNote"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:text="@string/quantity_prepared_note"
-        android:textAppearance="@style/TextAppearance.SugarDaddi.Nutrition.Note"
-        android:textColor="?attr/colorOnSurfaceVariant"
-        android:visibility="gone"
-        tools:visibility="visible" />
 
     <!-- One tappable dot per page; attached to the pager in code -->
     <li.masciul.sugardaddi.ui.components.PagerDotsView
