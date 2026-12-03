@@ -49,12 +49,16 @@ public class OffProductNamesTest {
         assertEquals("Chouffe IPA", OffProductNames.withBrand(name, ""));
     }
 
-    /** 3033710073467 Ricore: the name contains the third brand, no prefix. */
+    /**
+     * 3033710073467 Ricore: the name contains the third brand, no prefix; the
+     * trademark sign goes (clean()).
+     */
     @Test
     public void ricore_nameContainsAnotherListedBrand() {
         String name = "Chicorée & Café, RICORÉ® L'Original, Boîte de 100g";
         String brands = "Nestlé, NESTLE FRANCE, Ricoré";
-        assertEquals(name, OffProductNames.withBrand(name, brands));
+        assertEquals("Chicorée & Café, RICORÉ L'Original, Boîte de 100g",
+                OffProductNames.withBrand(name, brands));
         assertEquals("Nestlé Nesquik", OffProductNames.withBrand("Nesquik", "Nestlé, NESTLE FRANCE"));
     }
 
@@ -86,6 +90,56 @@ public class OffProductNamesTest {
     // ========== alcohol ==========
 
     /** Chouffe IPA: alcohol 9 "% vol", per 100 ml. */
+    // ========== cleaning ==========
+
+    @Test
+    public void clean_removesTrademarkSigns() {
+        // Ricoré 3033710073467: "RICORÉ®" in the name
+        assertEquals("Chicorée & Café, RICORÉ L'Original, Recharge de 180g",
+                OffProductNames.clean("Chicorée & Café, RICORÉ® L'Original, Recharge de 180g",
+                        "Nestlé, Ricoré"));
+        assertEquals("Coca-Cola Zero", OffProductNames.clean("Coca-Cola™ Zero", null));
+    }
+
+    @Test
+    public void clean_keepsARepeatedBrandOnce_atItsFirstPlace() {
+        assertEquals("Ricoré L'Original",
+                OffProductNames.clean("Ricoré L'Original, Ricoré", "Nestlé, Ricoré"));
+        assertEquals("Nutella Biscuits",
+                OffProductNames.clean("Nutella Biscuits - NUTELLA®", "Nutella, Ferrero"));
+        // Accents and case ignored, the first spelling is the one kept
+        assertEquals("RICORÉ au lait",
+                OffProductNames.clean("RICORÉ au lait ricore", "Ricoré"));
+    }
+
+    @Test
+    public void clean_wholeWordsOnly() {
+        // "Lu" is not in "Lulu": nothing removed
+        assertEquals("Lu Lulu", OffProductNames.clean("Lu Lulu", "Lu"));
+        assertEquals("Petit Lu", OffProductNames.clean("Petit Lu Lu", "LU"));
+    }
+
+    @Test
+    public void clean_nullAndOnlySigns() {
+        assertNull(OffProductNames.clean(null, "Nestlé"));
+        assertEquals("", OffProductNames.clean("®", null));
+    }
+
+    @Test
+    public void pick_usesTheCleanedNames() {
+        // A name made only of a sign is no name: the next one is used
+        assertEquals("Ricoré au lait",
+                OffProductNames.pick("fr", null, "®", "Ricoré au lait®", null, null, null, "Ricoré"));
+    }
+
+    @Test
+    public void withBrand_cleansAndMatchesWholeWords() {
+        assertEquals("Chicorée & Café, RICORÉ L'Original",
+                OffProductNames.withBrand("Chicorée & Café, RICORÉ® L'Original", "Nestlé, Ricoré"));
+        // "Lulu" does not contain the brand "Lu": the brand goes in front
+        assertEquals("Lu Lulu", OffProductNames.withBrand("Lulu", "Lu"));
+    }
+
     @Test
     public void alcohol_percentVolToGrams() {
         assertEquals(7.101, OffAlcohol.gramsPer100ml(9.0, true), EPS);
