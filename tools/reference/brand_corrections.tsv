@@ -1,0 +1,9 @@
+# Romain's decisions on brand_review.tsv, applied by build_reference.py on every run.
+# One row per brand, by its OFF main name (first column of brand_review.tsv), tab-separated:
+#   name<TAB>action<TAB>new name<TAB>note
+# action:
+#   keep    the OFF spelling is right (e.g. "alpro" is written in lower case by the brand)
+#   rename  show "new name" instead (e.g. "Carrefour Classic'" -> "Carrefour Classic")
+#   drop    not a brand, or a duplicate: left out of the table
+# A brand with a decision leaves the review list. Collisions: decide at least one side.
+name	action	new name	note
