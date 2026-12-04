@@ -285,6 +285,7 @@ def build_brands(text, corrections, use_wikidata):
         labels = wikidata_labels([w for _, w, _ in rows if w])
 
     table, review = [], []
+    owner, clashes = {}, set()   # shipped id -> OFF main name; ids claimed twice
     for main, wikidata, synonyms in rows:
         action, value, note = corrections.get(main, (None, "", ""))
         if action == "drop":
@@ -310,6 +311,15 @@ def build_brands(text, corrections, use_wikidata):
             if sid and sid not in seen:
                 seen.add(sid)
                 table.append(["xx:" + sid, shown, main_id, wikidata])
+                # One id, one brand: two decided brands (both kept in a
+                # collision, or a rename onto another brand's id) would make
+                # the app's lookup ambiguous.
+                if owner.setdefault(sid, main) != main:
+                    clashes.add(f"  xx:{sid}: {owner[sid]} / {main}")
+
+    if clashes:
+        sys.exit("brand_corrections.tsv: these ids would point to two brands, "
+                 "drop or rename one side:\n" + "\n".join(sorted(clashes)))
     return table, review, len(rows)
 
 
