@@ -15,6 +15,10 @@
     For prepared values, NutritionLabelManager adds a caption above this row
     ("Values for the prepared product"): the column titles stay short.
 
+    SPACING: the quantity box's (view_quantity_input.xml): 10dp above the
+    titles (from the box's 1dp border, or from the caption), 6dp from the
+    titles to the line.
+
     DARK MODE:
       No background: the table box (bg_nutrition_block) shows through.
       Divider uses ?attr/colorOnSurface.
@@ -31,8 +35,8 @@
         android:gravity="center_vertical"
         android:paddingStart="6dp"
         android:paddingEnd="6dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="8dp">
+        android:paddingTop="10dp"
+        android:paddingBottom="6dp">
 
         <!-- Column 1: Nutrient name title, takes the remaining width -->
         <TextView

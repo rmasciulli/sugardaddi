@@ -388,8 +388,13 @@ public class NutritionLabelManager<T extends Searchable & Nutritional> {
         // renders consistently regardless of which screen it's on.
         subContainer.setBackgroundResource(R.drawable.bg_nutrition_block);
 
-        int paddingPx = (int) (6 * context.getResources().getDisplayMetrics().density);
-        subContainer.setPadding(paddingPx, paddingPx, paddingPx, paddingPx);
+        // Spacing of the quantity box (QuantityInputView): only the 1dp border
+        // at the top, the first line (caption or column titles) brings its own
+        // 10dp. 6dp at the sides (rows and lines) and at the bottom.
+        float density = context.getResources().getDisplayMetrics().density;
+        int side = (int) (6 * density);
+        int border = Math.round(density);
+        subContainer.setPadding(side, border, side, side);
 
         container.addView(subContainer);
 
