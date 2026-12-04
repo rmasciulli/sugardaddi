@@ -2,9 +2,11 @@ package li.masciul.sugardaddi.ui.components;
 
 import android.content.Context;
 import android.graphics.drawable.GradientDrawable;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -653,19 +655,79 @@ public class NutritionLabelManager<T extends Searchable & Nutritional> {
      * NutritionPreparation): every value and amount in the table is of the
      * product prepared as the package says, water or milk included - logging
      * that milk again would count it twice. Note role (nutrition_text.xml).
+     *
+     * Always on one line, like the nutrient names: on a narrow screen (or in
+     * French, longer) it runs to the table's edge, fades out there and is
+     * read by dragging it sideways, instead of wrapping onto a second line.
+     * Same spacing as before: 10dp above, the column titles' 6dp at the sides.
      */
     private void addPreparedCaption() {
         float density = context.getResources().getDisplayMetrics().density;
+
+        // Frame: the scroller, with the fade on top at its end
+        FrameLayout frame = new FrameLayout(context);
+        int side = (int) (6 * density);
+        frame.setPaddingRelative(side, (int) (10 * density), side, 0);
+
+        HorizontalScrollView scroll = new HorizontalScrollView(context);
+        scroll.setHorizontalScrollBarEnabled(false);
+        scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
+
         TextView caption = new TextView(context);
         caption.setText(R.string.nutrition_prepared_caption);
         caption.setTextAppearance(R.style.TextAppearance_SugarDaddi_Nutrition_Note);
         caption.setTextColor(MaterialColors.getColor(context,
                 com.google.android.material.R.attr.colorOnSurfaceVariant,
                 ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant)));
-        // Same side padding as the column titles (nutrition_label_header.xml)
-        int side = (int) (6 * density);
-        caption.setPadding(side, (int) (10 * density), side, 0);
-        subContainer.addView(caption);
+        caption.setSingleLine(true);
+        scroll.addView(caption, new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        frame.addView(scroll, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        // Same fade as the nutrient names (16dp, from transparent to the
+        // table's fill); not clickable, so a drag on it moves the caption.
+        int fadeWidth = context.getResources().getDimensionPixelSize(R.dimen.nutrition_name_fade);
+        View fade = new View(context);
+        fade.setBackground(nameFadeDrawable());
+        fade.setVisibility(View.GONE);
+        frame.addView(fade, new FrameLayout.LayoutParams(
+                fadeWidth, ViewGroup.LayoutParams.MATCH_PARENT,
+                Gravity.END));
+
+        fitCaption(scroll, caption, fade, fadeWidth);
+        subContainer.addView(frame);
+    }
+
+    /**
+     * After each layout of the caption's scroller (first draw, rotation), the
+     * caption is checked against its width, as fitNameRow() does for names:
+     * - it fits: no fade, no end padding, nothing to drag;
+     * - it is longer: the fade shows at the end, and the caption gets an end
+     *   padding of the fade's width, so dragging it to the end shows its last
+     *   letter just before the fade.
+     * Changes are applied only when the state changes, so the relayout they
+     * cause stops there.
+     */
+    private void fitCaption(HorizontalScrollView scroll, TextView caption, View fade, int fadeWidth) {
+        scroll.addOnLayoutChangeListener((v, l, top, r, bottom, ol, ot, or, ob) -> {
+            int room = v.getWidth();
+            if (room <= 0) return;
+            // 1px of rounding margin, as for the column widths
+            boolean overflows = textWidth(caption) + 1 > room;
+
+            int wantedEnd = overflows ? fadeWidth : 0;
+            int wantedFade = overflows ? View.VISIBLE : View.GONE;
+            if (caption.getPaddingEnd() == wantedEnd && fade.getVisibility() == wantedFade) {
+                return;
+            }
+            // Not during the layout pass that called us
+            v.post(() -> {
+                caption.setPaddingRelative(0, 0, wantedEnd, 0);
+                fade.setVisibility(wantedFade);
+                if (!overflows) scroll.scrollTo(0, 0);
+            });
+        });
     }
 
     /**
