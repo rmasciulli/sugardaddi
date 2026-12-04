@@ -655,79 +655,84 @@ public class NutritionLabelManager<T extends Searchable & Nutritional> {
      * NutritionPreparation): every value and amount in the table is of the
      * product prepared as the package says, water or milk included - logging
      * that milk again would count it twice. Note role (nutrition_text.xml).
-     *
-     * Always on one line, like the nutrient names: on a narrow screen (or in
-     * French, longer) it runs to the table's edge, fades out there and is
-     * read by dragging it sideways, instead of wrapping onto a second line.
-     * Same spacing as before: 10dp above, the column titles' 6dp at the sides.
+     * On one line (oneLine()). Spacing: 10dp above, the column titles' 6dp at
+     * the sides.
      */
     private void addPreparedCaption() {
         float density = context.getResources().getDisplayMetrics().density;
-
-        // Frame: the scroller, with the fade on top at its end
-        FrameLayout frame = new FrameLayout(context);
-        int side = (int) (6 * density);
-        frame.setPaddingRelative(side, (int) (10 * density), side, 0);
-
-        HorizontalScrollView scroll = new HorizontalScrollView(context);
-        scroll.setHorizontalScrollBarEnabled(false);
-        scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
-
         TextView caption = new TextView(context);
         caption.setText(R.string.nutrition_prepared_caption);
         caption.setTextAppearance(R.style.TextAppearance_SugarDaddi_Nutrition_Note);
         caption.setTextColor(MaterialColors.getColor(context,
                 com.google.android.material.R.attr.colorOnSurfaceVariant,
                 ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant)));
-        caption.setSingleLine(true);
-        scroll.addView(caption, new ViewGroup.LayoutParams(
+
+        FrameLayout line = oneLine(caption, tableFill());
+        int side = (int) (6 * density);
+        line.setPaddingRelative(side, (int) (10 * density), side, 0);
+        subContainer.addView(line);
+    }
+
+    /**
+     * A text kept on one line, like the nutrient names: when it is longer than
+     * its room (a narrow screen, French), it runs to the edge, fades out there
+     * and is read by dragging it sideways, instead of wrapping onto a second
+     * line. Used for the prepared caption and the confidence banner's lines.
+     *
+     * Returns a frame holding a HorizontalScrollView with the text, and the
+     * fade on top at its end: 16dp (nutrition_name_fade) from transparent to
+     * `fill`, the colour behind the text. The fade is not clickable, so a drag
+     * on it moves the text. Padding and margins are the caller's: set them on
+     * the frame.
+     *
+     * After each layout of the scroller (first draw, rotation), the text is
+     * checked against its width, as fitNameRow() does for names:
+     * - it fits: no fade, no end padding, nothing to drag;
+     * - it is longer: the fade shows, and the text gets an end padding of the
+     *   fade's width, so dragging it to the end shows its last letter just
+     *   before the fade.
+     * Changes are applied only when the state changes, so the relayout they
+     * cause stops there.
+     */
+    private FrameLayout oneLine(TextView text, int fill) {
+        FrameLayout frame = new FrameLayout(context);
+
+        HorizontalScrollView scroll = new HorizontalScrollView(context);
+        scroll.setHorizontalScrollBarEnabled(false);
+        scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        text.setSingleLine(true);
+        text.setPaddingRelative(0, 0, 0, 0);
+        scroll.addView(text, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         frame.addView(scroll, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        // Same fade as the nutrient names (16dp, from transparent to the
-        // table's fill); not clickable, so a drag on it moves the caption.
         int fadeWidth = context.getResources().getDimensionPixelSize(R.dimen.nutrition_name_fade);
         View fade = new View(context);
-        fade.setBackground(nameFadeDrawable());
+        fade.setBackground(nameFadeDrawable(fill));
         fade.setVisibility(View.GONE);
         frame.addView(fade, new FrameLayout.LayoutParams(
-                fadeWidth, ViewGroup.LayoutParams.MATCH_PARENT,
-                Gravity.END));
+                fadeWidth, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END));
 
-        fitCaption(scroll, caption, fade, fadeWidth);
-        subContainer.addView(frame);
-    }
-
-    /**
-     * After each layout of the caption's scroller (first draw, rotation), the
-     * caption is checked against its width, as fitNameRow() does for names:
-     * - it fits: no fade, no end padding, nothing to drag;
-     * - it is longer: the fade shows at the end, and the caption gets an end
-     *   padding of the fade's width, so dragging it to the end shows its last
-     *   letter just before the fade.
-     * Changes are applied only when the state changes, so the relayout they
-     * cause stops there.
-     */
-    private void fitCaption(HorizontalScrollView scroll, TextView caption, View fade, int fadeWidth) {
         scroll.addOnLayoutChangeListener((v, l, top, r, bottom, ol, ot, or, ob) -> {
             int room = v.getWidth();
             if (room <= 0) return;
             // 1px of rounding margin, as for the column widths
-            boolean overflows = textWidth(caption) + 1 > room;
+            boolean overflows = textWidth(text) + 1 > room;
 
             int wantedEnd = overflows ? fadeWidth : 0;
             int wantedFade = overflows ? View.VISIBLE : View.GONE;
-            if (caption.getPaddingEnd() == wantedEnd && fade.getVisibility() == wantedFade) {
+            if (text.getPaddingEnd() == wantedEnd && fade.getVisibility() == wantedFade) {
                 return;
             }
             // Not during the layout pass that called us
             v.post(() -> {
-                caption.setPaddingRelative(0, 0, wantedEnd, 0);
+                text.setPaddingRelative(0, 0, wantedEnd, 0);
                 fade.setVisibility(wantedFade);
                 if (!overflows) scroll.scrollTo(0, 0);
             });
         });
+        return frame;
     }
 
     /**
@@ -816,7 +821,9 @@ public class NutritionLabelManager<T extends Searchable & Nutritional> {
         // otherwise reset it.
         confidenceView.setTextAppearance(R.style.TextAppearance_SugarDaddi_Nutrition_Sub);
         confidenceView.setTextColor(textColor);
-        badge.addView(confidenceView);
+        // One line, dragged sideways when too long; the fade goes to the
+        // banner's own colour. The banner keeps its 10dp padding.
+        badge.addView(oneLine(confidenceView, bgColor));
 
         // No "Nutrition data via ..." line for a meal, on purpose. A meal
         // total mixes several items, so one source line either claims the
@@ -833,7 +840,7 @@ public class NutritionLabelManager<T extends Searchable & Nutritional> {
 
             if (nutritionSource != null && nutritionSource != itemSource) {
                 addAttributionLine(badge, nutritionSource.getDisplayWithEmoji(context),
-                        textColor, density);
+                        textColor, bgColor, density);
             }
 
         }
@@ -843,18 +850,20 @@ public class NutritionLabelManager<T extends Searchable & Nutritional> {
 
     /**
      * Small italic "Nutrition data via ..." line under the confidence text.
-     * Note role (nutrition_text.xml).
+     * Note role (nutrition_text.xml). On one line too (oneLine()), fading to
+     * the banner's colour `bgColor`.
      */
-    private void addAttributionLine(LinearLayout badge, String sources, int textColor, float density) {
+    private void addAttributionLine(LinearLayout badge, String sources, int textColor,
+                                    int bgColor, float density) {
         TextView attributionView = new TextView(context);
         attributionView.setText(context.getString(R.string.nutrition_secondary_attribution, sources));
         attributionView.setTextAppearance(R.style.TextAppearance_SugarDaddi_Nutrition_Note);
         attributionView.setTextColor(textColor);
+        FrameLayout line = oneLine(attributionView, bgColor);
         LinearLayout.LayoutParams attrParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         attrParams.topMargin = (int) (2 * density);
-        attributionView.setLayoutParams(attrParams);
-        badge.addView(attributionView);
+        badge.addView(line, attrParams);
     }
 
     /**
@@ -1091,6 +1100,13 @@ public class NutritionLabelManager<T extends Searchable & Nutritional> {
         });
     }
 
+    /** The table's fill (colorSurfaceContainerLowest, as bg_nutrition_block). */
+    private int tableFill() {
+        return MaterialColors.getColor(context,
+                com.google.android.material.R.attr.colorSurfaceContainerLowest,
+                ContextCompat.getColor(context, R.color.md_theme_surfaceContainerLowest));
+    }
+
     /**
      * The fade at the start of the value block: from the table's fill,
      * transparent, to the same fill, opaque (colorSurfaceContainerLowest, as
@@ -1098,9 +1114,15 @@ public class NutritionLabelManager<T extends Searchable & Nutritional> {
      * the values in light and dark mode. Mirrored for right-to-left.
      */
     private GradientDrawable nameFadeDrawable() {
-        int fill = MaterialColors.getColor(context,
-                com.google.android.material.R.attr.colorSurfaceContainerLowest,
-                ContextCompat.getColor(context, R.color.md_theme_surfaceContainerLowest));
+        return nameFadeDrawable(tableFill());
+    }
+
+    /**
+     * A fade from `fill`, transparent, to `fill`, opaque, in the reading
+     * direction (mirrored for right-to-left): the end of a one-line text
+     * fades out into what is behind it.
+     */
+    private GradientDrawable nameFadeDrawable(int fill) {
         // From the configuration: the row is not attached yet, its own
         // direction is not resolved.
         boolean rtl = context.getResources().getConfiguration().getLayoutDirection()
