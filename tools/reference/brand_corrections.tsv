@@ -2,8 +2,329 @@
 # One row per brand, by its OFF main name (first column of brand_review.tsv), tab-separated:
 #   name<TAB>action<TAB>new name<TAB>note
 # action:
-#   keep    the OFF spelling is right (e.g. "alpro" is written in lower case by the brand)
-#   rename  show "new name" instead (e.g. "Carrefour Classic'" -> "Carrefour Classic")
-#   drop    not a brand, or a duplicate: left out of the table
-# A brand with a decision leaves the review list. Collisions: decide at least one side.
+#   keep    the OFF spelling is right (e.g. "innocent" is written in lower case by the brand)
+#   rename  show "new name" instead (e.g. "Marks & Spencers" -> "Marks & Spencer")
+#   drop    not a brand, not a food brand, or a duplicate: left out of the table
+#   shared  same id as another brand (only a "+", an accent... apart, e.g. Bio+ and Bio):
+#           kept, and shown when the brand typed on the product matches it; the other
+#           brand is the id's default
+# A brand with a decision leaves the review list. Collisions (several brands, one id):
+# one brand is the default (keep or rename), the others are shared or dropped. The
+# builder stops when an id has no default or several, or when two brands differ only
+# by case or spaces (shared cannot tell them apart: drop or rename one).
+#
+# SPELLING RULE: the spelling the brand uses in running text (its own site,
+# press releases), not the logo styling: "Alpro", not "alpro". Exception: a
+# brand that writes itself the same stylised way in sentences too ("innocent",
+# "HiPP", "IKEA", "SPAR").
+#
+# Rows in alphabetical order (accents and case ignored), one clear note each,
+# starting with a capital letter.
 name	action	new name	note
+7UP	keep		Brand writes 7UP
+Acqua Panna	keep		Wikidata label carries a disambiguation or product word
+Aero chocolate	rename	Aero	Brand is Aero; Wikidata id points to something else (Bros)
+agemomiji	rename	Agemomiji	A Miyajima pastry rather than a brand; capitalised for display
+Akafuku Mochi	keep		Brand is Akafuku, OFF spelling acceptable
+ALANA	rename	Alana	Indian food brand; in sentences they write Alana ("Bring Alana home")
+Alélor	keep		Brand writes Alélor
+alouette	rename	Alouette	Savencia cheese brand, written Alouette
+alpro	rename	Alpro	Logo lower case, Danone writes Alpro in sentences
+Alsace Lait	keep		Wikidata label is the company, not the brand
+altapharma	keep		Private label of Rossmann, written this way by the retailer
+anamma	rename	Anamma	Written Anamma in sentences (Wikidata agrees)
+Andechser Natur	keep		Wikidata label is the company, not the brand
+Annie's	keep		Wikidata label is the company, not the brand
+apoteket	rename	Apoteket	Swedish pharmacy chain, Apoteket
+Arizona	rename	AriZona	Brand writes AriZona, also in sentences
+Arla	keep		Wikidata label is the company, not the brand
+Artisans du Monde	keep		Differs only by an apostrophe, accent or capital in the Wikidata label; OFF spelling is the brand's
+ARTIST	drop		Not food: Müller drugstore private label (hair care), filed on OFF by mistake
+Augustiner-Bräu	keep		Wikidata label carries a disambiguation or product word
+Aunt Jemima	keep		Renamed Pearl Milling Company in 2021; kept as printed on older packs
+Avèze	keep		Wikidata label carries a disambiguation or product word
+babylove	keep		Private label of dm-drogerie markt, written this way by the retailer
+Batavo	keep		Wikidata label is the company, not the brand
+Bear Brand	keep		Wikidata label is the French (or local) name of the same brand
+Béghin Say	keep		Current brand writes Béghin Say (Béghin-Say was the company)
+BelGioioso	keep		Wikidata label is the company, not the brand
+Bergader	keep		Wikidata label is the company, not the brand
+Best Foods	keep		Wikidata groups Hellmann's and Best Foods in one item
+bestview	drop		Not food: Rossmann private label (eye drops), filed on OFF by mistake
+Bigelow	keep		Wikidata label is the company, not the brand
+Bio	keep		Default for xx:bio (shared with Bio+): shown when only the id is known, or when the product says Bio
+Bio+	shared		Same id as Bio (xx:bio, OFF turns + into -): shown when the product says Bio+
+biorganica nuova	rename	Biorganica Nuova	Capitalised
+Biscoff	keep		Wikidata label carries a disambiguation or product word
+Blue Diamond	keep		Wikidata label is the company, not the brand
+Blue Riband biscuit	rename	Blue Riband	Brand is Blue Riband
+BLÜTE-ZEIT	drop		Not food: EDEKA natural cosmetics brand
+Bon App'	keep		Apostrophe is part of the brand
+Brämhults	keep		Wikidata label carries a disambiguation or product word
+bran flakes	rename	Bran Flakes	Kellogg's product line, capitalised
+Branston	keep		Wikidata label carries a disambiguation or product word
+Brasserie Castelain	keep		Differs only by an apostrophe, accent or capital in the Wikidata label; OFF spelling is the brand's
+Brasserie du Mont Blanc	keep		Brewery writes Brasserie du Mont Blanc
+Britannia	keep		Wikidata label is the company, not the brand
+Brunneby	keep		Wikidata label is the company, not the brand
+Bundaberg	keep		Wikidata label is the company, not the brand
+Campbell's	keep		Wikidata label is the company, not the brand
+Canard-Duchêne	keep		Wikidata label carries a disambiguation or product word
+Carlos V chocolate bar	rename	Carlos V	Brand is Carlos V
+Carrefour BIO	rename	Carrefour Bio	Carrefour writes Carrefour Bio in sentences
+Carrefour Classic'	keep		Private label of Carrefour, which writes the apostrophe
+Cathedral City	keep		Wikidata label carries a disambiguation or product word
+Cellier des Dauphins	keep		Differs only by an apostrophe, accent or capital in the Wikidata label; OFF spelling is the brand's
+Cémoi	keep		Wikidata label is the company, not the brand
+Champomy	keep		Differs only by an apostrophe, accent or capital in the Wikidata label; OFF spelling is the brand's
+Charles & Alice	keep		Wikidata label is the parent company (Hero)
+Chartreuse	keep		Differs only by an apostrophe, accent or capital in the Wikidata label; OFF spelling is the brand's
+Chaussée aux Moines	keep		Differs only by an apostrophe, accent or capital in the Wikidata label; OFF spelling is the brand's
+Cherry Blossom	keep		Wikidata label carries a disambiguation or product word
+Chio	keep		Wikidata label carries a disambiguation or product word
+Chocolate Aguila	rename	Chocolate Águila	Spanish spelling with the accent, as in Wikidata
+Cinnamon Toast Crunch	keep		Wikidata label is the European name (Cini Minis)
+Clark Bar	keep		Wikidata label is the French (or local) name of the same brand
+Clif	keep		Wikidata label carries a disambiguation or product word
+Cocoa Krispies	keep		Wikidata label is the French (or local) name of the same brand
+Colonial Ice Cream	keep		Wikidata label is the French (or local) name of the same brand
+Dafgårds	keep		Wikidata label is the company, not the brand
+D'Aucy	keep		Logo writes d'aucy in lower case; kept capitalised
+de Vleeschmeesters	rename	De Vleeschmeesters	Capital at the start, as on the packs
+Del Monte	keep		Wikidata label is the company, not the brand
+dm	keep		Brand writes itself this way, also in running text
+dm home	keep		Private label of dm-drogerie markt, written this way by the retailer
+Dole	keep		Wikidata label is the company, not the brand
+domol	keep		Private label of Rossmann, written this way by the retailer
+Don Simon	rename	Don Simón	Spanish brand writes Don Simón
+doussy	drop		Not food: Lidl household cleaning brand
+Dragsbæk	keep		Wikidata label is the company, not the brand
+drilander	keep		Private label of K+K Klaas & Kock (German sausages), written drilander
+EAGLOBE	keep		All caps on the packs
+Easy Cheese	keep		Differs only by an apostrophe, accent or capital in the Wikidata label; OFF spelling is the brand's
+Eco+	keep		E.Leclerc brand, the + is part of it
+Edy's Pie	keep		Wikidata label is the French (or local) name of the same brand
+Ehrmann	keep		Wikidata label is the company, not the brand
+Elmhurst	keep		Wikidata label carries a disambiguation or product word
+Evian	keep		Kept as Evian, although Danone writes evian in lower case
+facelle	keep		Private label of Rossmann, written this way by the retailer
+fairlife	keep		Brand writes itself this way, also in running text
+flink & sauber	keep		Private label of Rossmann, written this way by the retailer
+Folliet	keep		Wikidata label is the company, not the brand
+Freddo	keep		Wikidata id on OFF points to something else
+fresh & easy	keep		Brand writes itself this way, also in running text
+fria	rename	Fria	Swedish gluten-free bakery, written Fria
+frija	keep		Private label of Netto (Netto ApS & Co. KG), kept as written
+Frisk	keep		Wikidata label carries a disambiguation or product word
+Frosted Flakes	keep		Wikidata label is the French (or local) name of the same brand
+Fry's Turkish Delight	keep		Wikidata label has a typo
+funny-frisch	keep		Brand writes itself this way, also in running text
+GAAM	keep		Swedish fitness food brand (GAAM Nutrition), written GAAM
+Gerolsteiner	keep		Wikidata label is the company, not the brand
+Gobstopper	keep		Wikidata label is the French (or local) name of the same brand
+Goldfish	keep		Wikidata label carries a disambiguation or product word
+Goldsteig	keep		Wikidata label is the company, not the brand
+Grand'Mère	keep		Wikidata label carries a disambiguation or product word
+Green Giant	keep		Wikidata label is the French (or local) name of the same brand
+GUT&GÜNSTIG	keep		EDEKA writes GUT&GÜNSTIG
+g'woon	keep		Brand writes itself this way, also in running text
+HALLOHEBAMME	keep		Private label of dm-drogerie markt, written this way by the retailer
+Halo Top	keep		Wikidata label is the company, not the brand
+Hato Sablés	keep		Differs only by an apostrophe, accent or capital in the Wikidata label; OFF spelling is the brand's
+hautsache	keep		Private label of dm-drogerie markt, written this way by the retailer
+HEIMAT	keep		Netto Marken-Discount regional private label, written HEIMAT
+Heinz	keep		Wikidata label is the company, not the brand
+Hela	keep		Wikidata label is the company, not the brand
+Hellmann's	keep		Wikidata groups Hellmann's and Best Foods in one item
+HEMA	keep		Brand writes itself this way, also in running text
+Hénaff	keep		Wikidata label is the company, not the brand
+Hengstenberg	keep		Wikidata label carries a disambiguation or product word
+Hennig-Olsen	keep		Wikidata label is the company, not the brand
+Hidden Valley	keep		Wikidata label carries a disambiguation or product word
+HiPP	keep		Brand writes itself this way, also in running text
+Hitachi Fudoki	keep		Wikidata label carries a disambiguation or product word
+Hoegaarden	keep		Wikidata label carries a disambiguation or product word
+Honey Loops	keep		Wikidata label is the French (or local) name of the same brand
+Honey Smacks	keep		Wikidata label is the French (or local) name of the same brand
+Hot Chicken Flavor Ramen	keep		A Samyang product (Buldak) rather than a brand; Samyang is its own entry
+HP Sauce	keep		Wikidata label is the French (or local) name of the same brand
+ICA	keep		Wikidata label is the company, not the brand
+IKEA	keep		Brand writes itself this way, also in running text
+Il Molino Chiavazza	keep		Wikidata label is the company, not the brand
+Illy	keep		Kept as Illy, although illycaffè writes illy in lower case
+Impossible	keep		Wikidata label is the company, not the brand
+indomie	rename	Indomie	Written Indomie in sentences
+innocent	keep		Brand writes itself this way, also in running text
+iögo	keep		Brand writes itself this way, also in running text
+Ísey	keep		Wikidata label is the company, not the brand
+Isigny Sainte-Mère	keep		The cooperative writes Isigny Sainte-Mère
+Italpizza	keep		Wikidata label carries a disambiguation or product word
+ja!	keep		REWE brand, written ja!
+JET GUM	rename	JETgum	Lidl sub-brand, written JETgum
+Johnny's	keep		Differs only by an apostrophe, accent or capital in the Wikidata label; OFF spelling is the brand's
+Jose Cuervo	keep		Brand writes Jose Cuervo without the accent
+JOZO	keep		Brand writes itself this way, also in running text
+JP Chenet	rename	JP. Chenet	The brand writes JP. Chenet
+JUMBO	rename	Jumbo	Logo in capitals, the supermarket writes Jumbo in sentences
+Kahlúa	keep		Brand keeps the accent
+Kewpie	keep		Wikidata label is the company, not the brand
+Kims	rename	KiMs	Orkla writes KiMs
+KIND	keep		Brand writes itself this way, also in running text
+KitKat	keep		Nestlé writes KitKat
+KOTI	rename	Koti	Finnish mustard (kotisinappi.fi); some OFF products are Kotimaista (S Group) misread as Koti, which has its own entry
+Kraft	keep		Wikidata label is the company, not the brand
+La Mère Poulard	keep		Wikidata label is the company, not the brand
+La Turbine à saveurs	keep		Differs only by an apostrophe, accent or capital in the Wikidata label; OFF spelling is the brand's
+La Vache qui rit	keep		Bel writes La Vache qui rit
+Lambertz	keep		Wikidata label is the company, not the brand
+LANGHAARMÄDCHEN	drop		Not food: dm hair care brand
+Lanson	keep		Wikidata label carries a disambiguation or product word
+Lay's	keep		Differs only by an apostrophe, accent or capital in the Wikidata label; OFF spelling is the brand's
+Leibniz	keep		Wikidata id on OFF points to something else
+Liebig	keep		Wikidata label is the company, not the brand
+Limax Spolka	keep		Wikidata label is the company, not the brand
+Lindemans	keep		Wikidata label is the company, not the brand
+Lindt	keep		Wikidata label is the company, not the brand
+Lion Bar	keep		Wikidata label carries a disambiguation or product word
+L'Oeuf bio de Saint-Hilaire	keep		Differs only by an apostrophe, accent or capital in the Wikidata label; OFF spelling is the brand's
+Lorenz	keep		Wikidata label is the company, not the brand
+Lotte	keep		Wikidata label is the company, not the brand
+Lotte Ghana	keep		Wikidata id on OFF points to something else
+Lotus	keep		Wikidata label is the company, not the brand
+Loué	keep		Wikidata label is the company, not the brand
+mãe terra	rename	Mãe Terra	Brazilian brand, written Mãe Terra
+Magnolia	keep		Wikidata label carries a disambiguation or product word
+Maizena	keep		Maizena for everyone, French users included
+MAMA	keep		Brand writes itself this way, also in running text
+Mantecoño	keep		Wikidata id on OFF points to something else
+Marks & Spencers	rename	Marks & Spencer	No s
+Martin-Pouret	keep		The hyphen is part of the name
+Max	keep		Wikidata label is the company, not the brand
+McCormick	keep		Wikidata label is the company, not the brand
+Meggle	keep		Wikidata label is the company, not the brand
+Méo	keep		Wikidata label is the company, not the brand
+Michel & Augustin	rename	Michel et Augustin	The brand writes Michel et Augustin in company records and French text
+Mlekovita	keep		Wikidata label is the company, not the brand
+Moët & Chandon	keep		Wikidata label carries a disambiguation or product word
+Monster	keep		Wikidata label carries a disambiguation or product word
+Mort Subite	keep		Differs only by an apostrophe, accent or capital in the Wikidata label; OFF spelling is the brand's
+Moskovski kartofel	keep		Differs only by an apostrophe, accent or capital in the Wikidata label; OFF spelling is the brand's
+Moulin de Valdonne	keep		Differs only by an apostrophe, accent or capital in the Wikidata label; OFF spelling is the brand's
+Mumm	keep		Wikidata label carries a disambiguation or product word
+Munchies confectionery	keep		A separate Munchies entry exists; renaming would clash with it
+MYPROTEIN	rename	Myprotein	The brand writes Myprotein in sentences
+næmt	rename	Næmt	Salling Group (Netto Denmark) ready meals; capital N on the packs
+nākd	keep		Brand writes itself this way, also in running text
+Naturli'	keep		Apostrophe is part of the brand
+Negrita	keep		Wikidata label carries a disambiguation or product word
+Nescafé Dolce Gusto	keep		Wikidata label carries a disambiguation or product word
+Nesquik Cereal	keep		Wikidata label carries a disambiguation or product word
+Nestle Nido	rename	Nestlé Nido	Accent on Nestlé
+Nestlé Nuts	keep		Wikidata label carries a disambiguation or product word
+Nicolas Feuillatte	keep		Wikidata label is the company, not the brand
+Nilla Wafers	keep		Wikidata label carries a disambiguation or product word
+Nissin	keep		Wikidata label is the company, not the brand
+no brand	keep		Placeholder for products without a brand: the app shows no brand line
+No Name	rename	no name	Lower case, as the brand writes it
+NOCCO	keep		Brand writes itself this way, also in running text
+Nos Régions Ont Du Talent	rename	Nos Régions ont du Talent	E.Leclerc store brand for regional specialties made in France
+nu3	keep		Brand writes itself this way, also in running text
+ON&ON	keep		ON & ON Wellness, Indian brand
+Pagès	keep		Wikidata label carries a disambiguation or product word
+Paldo	keep		Differs only by an apostrophe, accent or capital in the Wikidata label; OFF spelling is the brand's
+Parle	keep		Wikidata label is the company, not the brand
+Patanjali	keep		Wikidata label is the company, not the brand
+Paul Jaboulet Aîné	keep		Differs only by an apostrophe, accent or capital in the Wikidata label; OFF spelling is the brand's
+Paysan Breton	keep		Differs only by an apostrophe, accent or capital in the Wikidata label; OFF spelling is the brand's
+Pepsi	keep		Wikidata label carries a disambiguation or product word
+Pez	rename	PEZ	PEZ is always in capitals (from PfeffErminZ)
+Philadelphia Cream Cheese	keep		Differs only by an apostrophe, accent or capital in the Wikidata label; OFF spelling is the brand's
+Piątnica	keep		Wikidata label is the company, not the brand
+Picard	keep		Wikidata label is the company, not the brand
+PIZZ'AH	keep		ALDI Nord brand, all caps kept
+PLUS	keep		Same id as Plus (xx:plus): PLUS is the Dutch supermarket, still active
+Plus	drop		Same id as PLUS, and only the case differs, so it cannot be shared: German discounter, closed around 2010
+Pokka	keep		Wikidata label is the company, not the brand
+Polo mint	rename	Polo	Brand is Polo
+Pop-Tarts	keep		Differs only by an apostrophe, accent or capital in the Wikidata label; OFF spelling is the brand's
+Poulain	keep		Wikidata label is the company, not the brand
+ppd	keep		Private label of Müller, written this way by the retailer
+President's Choice	keep		Wikidata label is the French (or local) name of the same brand
+preventivo	drop		Not food: Rossmann private label (condoms), filed on OFF by mistake
+prokudent	keep		Private label of Rossmann, written this way by the retailer
+Pukka	keep		Wikidata label is the company, not the brand
+PUSBLU	keep		Private label of dm-drogerie markt, written this way by the retailer
+Quaker	keep		Wikidata label is the company, not the brand
+RA	keep		Default for xx:ra (shared with RÅ): OFF notes several brands called RA or Ra (Indian, Italian, US)
+RÅ	shared		Same id as RA (xx:ra): Swedish drink (drickrå.se), shown when the product says RÅ
+Raley's	keep		Wikidata label is the company, not the brand
+ReaLemon	keep		Differs only by an apostrophe, accent or capital in the Wikidata label; OFF spelling is the brand's
+réell‘e	keep		OFF: dm private label; no product found on OFF (Romain)
+Reese's Peanut Butter Cups	keep		Differs only by an apostrophe, accent or capital in the Wikidata label; OFF spelling is the brand's
+REMA 1000	keep		Brand writes itself this way, also in running text
+Renée Voltaire	keep		Wikidata label is the company, not the brand
+RESPEKT	rename	Respekt	Private label of Netto (NeS GmbH), shown as Respekt
+Révillon	keep		Wikidata label is the company, not the brand
+REWE	keep		Brand writes itself this way, also in running text
+Rice Krispies Treats	keep		Wikidata label is the French (or local) name of the same brand
+Ritz	keep		Wikidata label carries a disambiguation or product word
+roestbar	keep		Brand writes itself this way, also in running text
+Ruinart	keep		Wikidata label carries a disambiguation or product word
+Rummo	keep		Wikidata label carries a disambiguation or product word
+Rynkeby	keep		Wikidata label is the company, not the brand
+Saclà	keep		Wikidata label is the company, not the brand
+Sanitarium	keep		Wikidata label is the company, not the brand
+S&B	keep		Wikidata label is the company, not the brand
+Schulstad	keep		Wikidata label is the company, not the brand
+Seara	keep		Wikidata label is the company, not the brand
+Segafredo	keep		Wikidata label is the company, not the brand
+SEINZ.	keep		Private label of dm-drogerie markt, written this way by the retailer
+Senfas	keep		Wikidata label is the company, not the brand
+Shredded Wheat	keep		Differs only by an apostrophe, accent or capital in the Wikidata label; OFF spelling is the brand's
+Siggi's	keep		The brand writes siggi's in lower case; kept capitalised
+Silk	keep		Wikidata label carries a disambiguation or product word
+Skogaholm Bageri	keep		Differs only by an apostrophe, accent or capital in the Wikidata label; OFF spelling is the brand's
+Slice	keep		Wikidata label carries a disambiguation or product word
+SMAK	keep		All caps kept (Wikidata agrees)
+Snoep Frabriek	rename	Snoep Fabriek	Typo: Fabriek
+Södervidinge	keep		Wikidata label is the company, not the brand
+Sour Patch Kids	keep		Wikidata label is the French (or local) name of the same brand
+SPAM	keep		Brand writes itself this way, also in running text
+Spar	rename	SPAR	SPAR writes its name in capitals
+spicemaster	keep		No website; always lower case on the packs
+St Michel	keep		Wikidata label is the company, not the brand
+Star Bar	keep		Wikidata label is the French (or local) name of the same brand
+Stash	keep		Wikidata label is the company, not the brand
+store:it	keep		Private label of Rossmann, written this way by the retailer
+Strongbow	keep		Wikidata label carries a disambiguation or product word
+Stumptown	keep		Wikidata label is the company, not the brand
+SUNDANCE	keep		Private label of dm-drogerie markt, written this way by the retailer
+sunozon	keep		Private label of Rossmann, written this way by the retailer
+Svenska LantChips	keep		Brand writes LantChips
+Synnøve	keep		Wikidata label is the company, not the brand
+Takovo	keep		Wikidata label is the company, not the brand
+tat	rename	Tat	Turkish brand, written Tat
+Tata Sampann	keep		Wikidata label is the company, not the brand
+Taureau Ailé	keep		Differs only by an apostrophe, accent or capital in the Wikidata label; OFF spelling is the brand's
+Teddy Grahams	keep		Wikidata id on OFF points to something else
+Tendre Croc'	keep		Apostrophe is part of the brand
+Theo	keep		Wikidata label is the company, not the brand
+Thomas'	keep		Apostrophe is part of the brand (Thomas' muffins)
+Tim Tam	keep		Differs only by an apostrophe, accent or capital in the Wikidata label; OFF spelling is the brand's
+TÖFTES!	keep		OFF: brand of Salvus mineral waters; no product found on OFF (Romain)
+Torti	keep		Wikidata id on OFF points to something else
+Toupargel	keep		Wikidata label is the company, not the brand
+trend !t up	keep		Private label of dm-drogerie markt, written this way by the retailer
+Trix cereal	rename	Trix	Brand is Trix
+True Fruits	rename	true fruits	The brand writes true fruits in lower case
+tyngre	rename	Tyngre	Swedish supplement brand, written Tyngre in sentences
+ültje	keep		Kept as written by Intersnack
+under2wear	keep		Private label of Rossmann, written this way by the retailer
+Valfleuri	keep		Wikidata label is the company, not the brand
+VIVESS	drop		Not food: REWE private label (Romain: kitchen appliances)
+Warheads	keep		Wikidata label is the French (or local) name of the same brand
+wasa	rename	Wasa	Written Wasa in sentences
+XOXO	keep		UK prebiotic soda brand, written XOXO
+Yorkie chocolate bar	rename	Yorkie	Brand is Yorkie
+Zico	keep		Kept as Zico
+움트리	keep		Korean brand (Umtree), Korean script kept

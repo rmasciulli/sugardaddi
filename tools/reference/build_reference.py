@@ -182,7 +182,7 @@ def brand_flags(name):
 
 
 def read_corrections(path):
-    """name -> (action, value, note). Actions: keep, rename, drop."""
+    """name -> (action, value, note). Actions: keep, rename, drop, shared."""
     corrections = {}
     if not os.path.exists(path):
         return corrections
@@ -191,7 +191,7 @@ def read_corrections(path):
             if len(row) < 2 or row[0] == "name":
                 continue
             action = row[1].strip().lower()
-            if action not in ("keep", "rename", "drop"):
+            if action not in ("keep", "rename", "drop", "shared"):
                 sys.exit(f"brand_corrections.tsv: unknown action '{row[1]}' for '{row[0]}'")
             value = row[2].strip() if len(row) > 2 else ""
             note = row[3].strip() if len(row) > 3 else ""
@@ -267,7 +267,29 @@ def wikidata_labels(qids):
     return labels
 
 
+TRADEMARK_SIGNS = re.compile("[®™©]")
+
+
+def strict_key(text):
+    """The brand as typed, compared loosely on case and spaces only: NFC,
+    trademark signs removed, lower case, runs of spaces as one, ends trimmed.
+    "+", accents and every other sign are kept, so "Bio+" and "Bio", or "RÅ"
+    and "RA", stay apart although OFF gives them the same id. The app
+    computes the same key on the product API's brand text (step 3)."""
+    s = TRADEMARK_SIGNS.sub("", unicodedata.normalize("NFC", text or ""))
+    return re.sub(r"\s+", " ", s.lower()).strip()
+
+
 def build_brands(text, corrections, use_wikidata):
+    """Rows: id, name, main_id, wikidata, default, strict.
+
+    Usually one brand per id. Where OFF gives several brands the same id
+    (only "+", an accent... apart: Bio / Bio+, RA / RÅ), the corrections
+    choose one default (keep or rename: shown when only the id is known, on
+    search-a-licious) and mark the others "shared": they stay in the table and
+    are shown when the brand text typed on the product matches their strict
+    key. For those ids, "strict" holds each brand's strict key; it is empty
+    everywhere else."""
     entries = [e for e in read_taxonomy(text) if e["lang"] == "xx"]
     by_id = {}          # id -> set of main names claiming it
     rows = []           # (main name, wikidata, synonyms)
@@ -285,7 +307,7 @@ def build_brands(text, corrections, use_wikidata):
         labels = wikidata_labels([w for _, w, _ in rows if w])
 
     table, review = [], []
-    owner, clashes = {}, set()   # shipped id -> OFF main name; ids claimed twice
+    shipped = {}        # id -> {main name: (action, strict key of the spelling)}
     for main, wikidata, synonyms in rows:
         action, value, note = corrections.get(main, (None, "", ""))
         if action == "drop":
@@ -310,17 +332,40 @@ def build_brands(text, corrections, use_wikidata):
             sid = off_id("xx", s)
             if sid and sid not in seen:
                 seen.add(sid)
-                table.append(["xx:" + sid, shown, main_id, wikidata])
-                # One id, one brand: two decided brands (both kept in a
-                # collision, or a rename onto another brand's id) would make
-                # the app's lookup ambiguous.
-                if owner.setdefault(sid, main) != main:
-                    clashes.add(f"  xx:{sid}: {owner[sid]} / {main}")
+                table.append(["xx:" + sid, shown, main_id, wikidata, main])
+                shipped.setdefault(sid, {}).setdefault(main, (action, strict_key(s)))
 
-    if clashes:
-        sys.exit("brand_corrections.tsv: these ids would point to two brands, "
-                 "drop or rename one side:\n" + "\n".join(sorted(clashes)))
-    return table, review, len(rows)
+    # An id shared by several brands: exactly one default, and strict keys
+    # that tell the brands apart. Otherwise the app's lookup is ambiguous.
+    errors = []
+    for sid, brands in sorted(shipped.items()):
+        if len(brands) == 1:
+            continue
+        names = " / ".join(sorted(brands))
+        defaults = [m for m, (a, _) in brands.items() if a != "shared"]
+        if len(defaults) != 1:
+            errors.append(f"  xx:{sid}: {names}: {len(defaults)} default(s), need exactly one "
+                          "(keep or rename one, mark the others shared, or drop them)")
+        keys = [k for _, k in brands.values()]
+        if len(set(keys)) != len(keys):
+            errors.append(f"  xx:{sid}: {names}: same spelling apart from case or spaces, "
+                          "'shared' cannot tell them apart (drop or rename one)")
+    for main, (action, _, _) in sorted(corrections.items()):
+        if action == "shared" and not any(len(b) > 1 and main in b for b in shipped.values()):
+            errors.append(f"  {main}: 'shared' but no other brand has its id (use keep)")
+    if errors:
+        sys.exit("brand_corrections.tsv:\n" + "\n".join(errors))
+
+    out = []
+    for sid, shown, main_id, wikidata, main in table:
+        brands = shipped[sid[3:]]
+        if len(brands) == 1:
+            out.append([sid, shown, main_id, wikidata, "1", ""])
+        else:
+            action, key = brands[main]
+            out.append([sid, shown, main_id, wikidata,
+                        "0" if action == "shared" else "1", key])
+    return out, review, len(rows)
 
 
 # =============================================================================
@@ -445,11 +490,14 @@ def main():
     corrections = read_corrections(os.path.join(TOOLS, "brand_corrections.tsv"))
     brands, review, count = build_brands(read_source(args, "brands.txt"), corrections, args.wikidata)
     write_tsv(os.path.join(ASSETS, "brands.tsv"),
-              off_note + ["One row per id (main name and synonyms); name = spelling to show."],
-              ["id", "name", "main_id", "wikidata"], brands)
+              off_note + ["One row per id and brand (main name and synonyms); name = spelling to show.",
+                          "default: 1 = shown when only the id is known. An id with several brands",
+                          "(Bio / Bio+) has one default; strict (filled only there) picks a brand",
+                          "from the typed text: lower case, spaces collapsed, ® ™ © removed."],
+              ["id", "name", "main_id", "wikidata", "default", "strict"], brands)
     write_tsv(os.path.join(TOOLS, "brand_review.tsv"),
               [f"Brands to look at ({len(review)} of {count}), generated {today}.",
-               "Decide in brand_corrections.tsv: name<TAB>keep|rename|drop<TAB>new name<TAB>note",
+               "Decide in brand_corrections.tsv: name<TAB>keep|rename|drop|shared<TAB>new name<TAB>note",
                "COLLISION rows are not shipped until one side is decided."],
               ["name", "id", "flags", "wikidata", "wikidata_label", "synonyms"], review)
 
