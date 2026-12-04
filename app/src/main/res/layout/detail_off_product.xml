@@ -358,7 +358,7 @@
                         <!-- Gap between amount field and nutrition table -->
                         <Space
                             android:layout_width="match_parent"
-                            android:layout_height="12dp" />
+                            android:layout_height="@dimen/nutrition_block_gap" />
 
                         <!-- Plain, unstyled container - NutritionLabelManager
                              now builds its own bordered "table" box internally

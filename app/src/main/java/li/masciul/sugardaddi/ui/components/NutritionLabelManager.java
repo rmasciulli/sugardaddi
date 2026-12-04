@@ -734,7 +734,9 @@ public class NutritionLabelManager<T extends Searchable & Nutritional> {
 
         LinearLayout.LayoutParams badgeParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        badgeParams.bottomMargin = (int) (10 * density);
+        // Same gap as above the badge (layouts: amount box -> nutrition container)
+        badgeParams.bottomMargin = context.getResources()
+                .getDimensionPixelSize(R.dimen.nutrition_block_gap);
         badge.setLayoutParams(badgeParams);
 
         // A meal is an aggregate of many items, so the item-level wording

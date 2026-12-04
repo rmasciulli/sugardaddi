@@ -13,6 +13,7 @@
                     the nutrition table's column titles)
       SwipePagerView (one page visible, swiped with the finger); every page
       starts with its title and a 1dp line under it, like the table header
+      (6dp from the box's border, the table's own inset)
         page 1 - "Number of servings": typical serving size, servings with - / +
         page 2 - "Portion size": typical serving size, quantity typed on the
                  numpad with the item's unit shown right after it
@@ -89,10 +90,13 @@
                 android:textColor="?attr/colorOnSurface" />
 
             <!-- Line under the page title, like the one under the nutrition
-                 table's column titles (nutrition_label_header.xml) -->
+                 table's column titles (nutrition_label_header.xml): 6dp from
+                 the box's border, so -6dp out of the page's 12dp padding -->
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
+                android:layout_marginStart="-6dp"
+                android:layout_marginEnd="-6dp"
                 android:layout_marginTop="6dp"
                 android:background="?attr/colorOnSurface" />
 
@@ -231,10 +235,13 @@
                 android:textColor="?attr/colorOnSurface" />
 
             <!-- Line under the page title, like the one under the nutrition
-                 table's column titles (nutrition_label_header.xml) -->
+                 table's column titles (nutrition_label_header.xml): 6dp from
+                 the box's border, so -6dp out of the page's 12dp padding -->
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
+                android:layout_marginStart="-6dp"
+                android:layout_marginEnd="-6dp"
                 android:layout_marginTop="6dp"
                 android:background="?attr/colorOnSurface" />
 
@@ -391,10 +398,13 @@
                 android:textColor="?attr/colorOnSurface" />
 
             <!-- Line under the page title, like the one under the nutrition
-                 table's column titles (nutrition_label_header.xml) -->
+                 table's column titles (nutrition_label_header.xml): 6dp from
+                 the box's border, so -6dp out of the page's 12dp padding -->
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
+                android:layout_marginStart="-6dp"
+                android:layout_marginEnd="-6dp"
                 android:layout_marginTop="6dp"
                 android:background="?attr/colorOnSurface" />
 

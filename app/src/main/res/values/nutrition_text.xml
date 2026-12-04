@@ -43,6 +43,9 @@
     <dimen name="nutrition_column_gap">12dp</dimen>
     <!-- Fade where a long name runs under the value columns -->
     <dimen name="nutrition_name_fade">16dp</dimen>
+    <!-- Gap between the blocks of the nutrition section: amount box,
+         confidence badge, table (the same above and below the badge) -->
+    <dimen name="nutrition_block_gap">12dp</dimen>
     <!-- Third grey shade: rows two levels down and more (alpha on
          colorOnSurfaceVariant, the second shade) -->
     <item name="nutrition_deep_alpha" format="float" type="dimen">0.7</item>
